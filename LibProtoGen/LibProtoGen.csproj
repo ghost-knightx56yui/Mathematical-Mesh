@@ -78,7 +78,7 @@
   <ItemGroup>
     <ProjectReference Include="..\LibDebug\LibDebug.csproj">
       <Project>{a8090b80-d658-45f6-bda1-4f9dfd2b976f}</Project>
-      <Name>Debug</Name>
+      <Name>LibDebug</Name>
     </ProjectReference>
   </ItemGroup>
   <ItemGroup>
