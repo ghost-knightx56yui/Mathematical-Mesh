@@ -47,9 +47,23 @@
 		Status Success
 
 	Message MeshRequest
+		Description
+			|Minimal request. Contains no parameters.
 		External Goedel.Protocol.Request
+
 	Message MeshResponse	
+		Description
+			|Minimal response. Contains only the status value and
+			|description.
 		External Goedel.Protocol.Response
+		Integer Status
+			Description
+				|Status return code. The SMTP/HTTP scheme of 2xx = Success,
+				|3xx = incomplete, 4xx = failure is followed.
+		String StatusDescription
+			Description
+				|Text description of the status return code for debugging 
+				|and log file use.
 
 
     Transaction Admin Hello HelloRequest HelloResponse

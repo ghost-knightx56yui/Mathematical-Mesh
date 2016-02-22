@@ -37,21 +37,9 @@ namespace Goedel.Protocol {
 
         Dictionary<string, int> TagDictionary;
 
-        private int Indent = 0;
-
-        private void NewLine() {
-            Output.WriteLine();
-            for (int i = 0; i < Indent; i++) {
-                Output.Write("  ");
-                }
-            }
-
         public override string ToString() {
             return Output.GetUTF8;
             }
-
-
-
 
         public JSONCWriter(StreamBuffer Output) :
                 this (Output, new Dictionary<string,int>()) {
