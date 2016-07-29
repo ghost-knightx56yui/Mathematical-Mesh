@@ -88,7 +88,7 @@ namespace Goedel.Mesh.Platform {
 
     public class MeshPersonal {
 
-        MeshDevice MeshDevice;
+        //MeshDevice MeshDevice;
         public bool IsAdmin;
 
         /// <summary>
@@ -147,8 +147,8 @@ namespace Goedel.Mesh.Platform {
         }
 
     public class MeshApplication {
-        MeshPersonal MeshPersonal;
-        MeshDevice MeshDevice;
+        //MeshPersonal MeshPersonal;
+        //MeshDevice MeshDevice;
 
         public bool Changed = false;
         protected SignedApplicationProfile SignedProfile;
@@ -159,7 +159,7 @@ namespace Goedel.Mesh.Platform {
         public virtual ApplicationProfile ApplicationProfile {
             get { return _ApplicationProfile; }
             }
-        ApplicationProfile _ApplicationProfile;
+        ApplicationProfile _ApplicationProfile = null;
 
         /// <summary>
         /// 
