@@ -163,7 +163,7 @@ namespace ExampleGenerator {
 
 
             // Create basic application
-            PasswordProfile = new PasswordProfile(PersonalProfile);
+            PasswordProfile = new PasswordProfile(true);
 
             // Add decryption blobs for each device granted access
             PasswordProfile.AddDevice(SignedDeviceProfile1);
