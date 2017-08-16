@@ -5,15 +5,15 @@ cd %~dp0
 echo Generate schemas etc.
 cd Generated 
 
-protogen ../Goedel.Mesh/SchemaConfirm.protocol /md
-protogen ../Goedel.Mesh/SchemaMail.protocol /md
-protogen ../Goedel.Mesh/SchemaMesh.protocol /md
-protogen ../Goedel.Mesh/SchemaNetwork.protocol /md
-protogen ../Goedel.Mesh/SchemaPassword.protocol /md
-protogen ../Goedel.Mesh/SchemaSSH.protocol /md
-protogen ../Goedel.Mesh/SchemaRecrypt.protocol /md
-protogen ../Goedel.Mesh.Platform/Serialization.protocol /md
-protogen ../Goedel.Mesh.Server/MeshProtocol.protocol /md
+protogen ../../Goedel.Mesh/SchemaConfirm.protocol /md
+protogen ../../Goedel.Mesh/SchemaMail.protocol /md
+protogen ../../Goedel.Mesh/SchemaMesh.protocol /md
+protogen ../../Goedel.Mesh/SchemaNetwork.protocol /md
+protogen ../../Goedel.Mesh/SchemaPassword.protocol /md
+protogen ../../Goedel.Mesh/SchemaSSH.protocol /md
+protogen ../../Goedel.Mesh/SchemaRecrypt.protocol /md
+protogen ../../Goedel.Mesh.Platform/Serialization.protocol /md
+protogen ../../Goedel.Mesh.Server/MeshProtocol.protocol /md
 
 echo Convert documents to TXT, XML and HTML formats
 cd ..\Publish
