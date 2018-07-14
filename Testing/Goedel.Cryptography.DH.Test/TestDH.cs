@@ -4,9 +4,8 @@ using UT = Microsoft.VisualStudio.TestTools.UnitTesting;
 
 using Goedel.Utilities;
 using Goedel.Test;
-using Goedel.Cryptography.Framework;
 
-namespace Goedel.Cryptography.Test {
+namespace Goedel.Cryptography.DH.Test {
 
     public partial class TestCryptography {
 
@@ -56,9 +55,7 @@ namespace Goedel.Cryptography.Test {
             }
 
         [TestMethod]
-        public void TestDH_Recryption_8() {
-            TestRecrypt(8);
-            }
+        public void TestDH_Recryption_8() => TestRecrypt(8);
 
         [TestMethod]
         public void TestDH_Recryption_n_5() {
@@ -92,9 +89,7 @@ namespace Goedel.Cryptography.Test {
 
 
         [TestMethod]
-        public void TestDH_Encrypt () {
-            BobKeyPair.Test_EncryptDecrypt();
-            }
+        public void TestDH_Encrypt() => BobKeyPair.Test_EncryptDecrypt();
 
         [TestMethod]
         public void TestDH_KeyGen() {
@@ -118,34 +113,24 @@ namespace Goedel.Cryptography.Test {
 
         /// <summary>Test key lifecycles</summary>
         [TestMethod]
-        public void Test_LifecycleMaster_DH() {
-            CryptoAlgorithmID.Test_LifecycleMaster();
-            }
+        public void Test_LifecycleMaster_DH() => CryptoAlgorithmID.Test_LifecycleMaster();
 
         /// <summary>Test key lifecycles</summary>
         [TestMethod]
-        public void Test_LifecycleAdmin_DH() {
-            CryptoAlgorithmID.Test_LifecycleAdmin();
-            }
+        public void Test_LifecycleAdmin_DH() => CryptoAlgorithmID.Test_LifecycleAdmin();
 
         /// <summary>Test key lifecycles</summary>
         [TestMethod]
-        public void Test_LifecycleDevice_DH() {
-            CryptoAlgorithmID.Test_LifecycleDevice();
-            }
+        public void Test_LifecycleDevice_DH() => CryptoAlgorithmID.Test_LifecycleDevice();
 
         /// <summary>Test key lifecycles</summary>
         [TestMethod]
-        public void Test_LifecycleEphemeral_DH() {
-            CryptoAlgorithmID.Test_LifecycleEphemeral();
-            }
+        public void Test_LifecycleEphemeral_DH() => CryptoAlgorithmID.Test_LifecycleEphemeral();
 
 
         /// <summary>Test key lifecycles</summary>
         [TestMethod]
-        public void Test_LifecycleExportable_DH() {
-            CryptoAlgorithmID.Test_LifecycleExportable();
-            }
+        public void Test_LifecycleExportable_DH() => CryptoAlgorithmID.Test_LifecycleExportable();
 
         }
     }

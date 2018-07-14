@@ -1,12 +1,12 @@
 ﻿using System.Numerics;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
-
+using System.IO;
 using GU=Goedel.Utilities;
 using Goedel.Cryptography;
-using Goedel.Cryptography.Framework;
 using Goedel.Cryptography.Algorithms;
+using Goedel.Test;
 
-namespace Goedel.Cryptography.Test {
+namespace Goedel.Cryptography.DH.Test {
     [TestClass]
     public partial class TestCryptography {
 
@@ -25,8 +25,22 @@ namespace Goedel.Cryptography.Test {
 
         const CryptoAlgorithmID CryptoAlgorithmID = Goedel.Cryptography.CryptoAlgorithmID.DH;
 
+        /// <summary>
+        /// 
+        /// </summary>
+        public static void TestDirect() {
+            InitializeClass();
+
+            var Instance = new TestCryptography();
+
+            Instance.TestDH_Encrypt();
+
+            }
+
         [AssemblyInitialize]
-        public static void Initialize (TestContext Context) {
+        public static void Initialize(TestContext Context) => InitializeClass();
+
+        public static void InitializeClass() {
             CryptographyWindows.Initialize();
 
             AlicePrivate = new DiffeHellmanPrivate();

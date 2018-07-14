@@ -17,8 +17,7 @@ namespace UnitTestProject1 {
 
             var Cipher = DPAPI.Encrypt(TestData);
 
-            string Description;
-            var Recovered = DPAPI.Decrypt(Cipher, out Description);
+            var Recovered = DPAPI.Decrypt(Cipher, out var Description);
 
             UT.Assert.IsTrue(Recovered.IsEqualTo(TestData));
 
@@ -34,8 +33,7 @@ namespace UnitTestProject1 {
 
             var Cipher = DPAPI.Encrypt(TestData, Description:Description);
 
-            string DescriptionOut;
-            var Recovered = DPAPI.Decrypt(Cipher, out DescriptionOut);
+            var Recovered = DPAPI.Decrypt(Cipher, out var DescriptionOut);
 
             UT.Assert.IsTrue(Recovered.IsEqualTo(TestData));
             UT.Assert.IsTrue(Description == DescriptionOut);
@@ -51,8 +49,7 @@ namespace UnitTestProject1 {
 
             var Cipher = DPAPI.Encrypt(TestData, Description: Description, EntropyBytes:Entropy);
 
-            string DescriptionOut;
-            var Recovered = DPAPI.Decrypt(Cipher, out DescriptionOut, EntropyBytes: Entropy);
+            var Recovered = DPAPI.Decrypt(Cipher, out var DescriptionOut, EntropyBytes: Entropy);
 
             UT.Assert.IsTrue(Recovered.IsEqualTo(TestData));
             UT.Assert.IsTrue(Description == DescriptionOut);
@@ -70,8 +67,7 @@ namespace UnitTestProject1 {
             var Cipher = DPAPI.Encrypt(TestData, Description: Description, EntropyBytes: Entropy);
 
             Entropy[0] = Entropy[1]; // Cause error
-            string DescriptionOut;
-            var Recovered = DPAPI.Decrypt(Cipher, out DescriptionOut, EntropyBytes: Entropy);
+            var Recovered = DPAPI.Decrypt(Cipher, out var DescriptionOut, EntropyBytes: Entropy);
             }
 
 
