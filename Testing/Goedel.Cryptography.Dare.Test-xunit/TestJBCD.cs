@@ -1,23 +1,17 @@
 ﻿using System;
 using System.Text;
-using MT = Microsoft.VisualStudio.TestTools.UnitTesting;
+using Xunit;
 using Goedel.Cryptography;
 using Goedel.Cryptography.Dare;
 using Goedel.Utilities;
 using Goedel.IO;
+using Goedel.Test.Core;
 
 namespace Goedel.Cryptography.Dare.Test {
-    [MT.TestClass]
+
     public class TestJBCD {
 
-        [MT.TestMethod]
-        public void Test0() => TestJBCDStream("JBCD0.jbcd", 0);
-
-        [MT.TestMethod]
-        public void Test1() => TestJBCDStream("JBCD0.jbcd", 1);
-
-        [MT.TestMethod]
-        public void Test10() => TestJBCDStream("JBCD0.jbcd", 10);
+        public TestJBCD() => TestEnvironment.Initialize(true);
 
 
         byte[] MakeConstant (string Text, int Repeat) {
@@ -31,6 +25,10 @@ namespace Goedel.Cryptography.Dare.Test {
 
             }
 
+        [Theory]
+        [InlineData ("JBCD0.jbcd", 0)]
+        [InlineData("JBCD1.jbcd", 1)]
+        [InlineData("JBCD10.jbcd", 10)]
         public void TestJBCDStream (string FileName, int Records, int MaxSize = 0) {
             //ReOpen = ReOpen == 0 ? Records : ReOpen;
             MaxSize = MaxSize == 0 ? Records + 1 : MaxSize;
@@ -51,8 +49,8 @@ namespace Goedel.Cryptography.Dare.Test {
 
                     JBCDStream.ReadFrame(out var Header, out var Data, out var FrameTrailer);
 
-                    Assert.True(Header.IsEqualTo(Test1));
-                    Assert.True(Data.IsEqualTo(Test2));
+                    Utilities.Assert.True(Header.IsEqualTo(Test1));
+                    Utilities.Assert.True(Data.IsEqualTo(Test2));
                     }
 
                 }
