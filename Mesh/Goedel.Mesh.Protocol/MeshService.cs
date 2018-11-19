@@ -26,14 +26,32 @@ using Goedel.Protocol;
 using Goedel.Mesh;
 using Goedel.Utilities;
 
-namespace Goedel.Mesh.Protocol {
+namespace Goedel.Mesh {
+
+
+
+    public delegate MeshPortal GetPortalDelegate(string serviceName, string directory=null);
+
+
 
     /// <summary>
-    /// Abstract interface to a service that supports the MeshPortal API calls.
-    /// Mostly for useful in test code where the ability to switch between a
-    /// direct and indirect portal connection is desirable. 
+    /// Describes a single instance of a named Mesh Service provider. 
+    /// <para>
+    /// In production use,
+    /// a MeshPortalRemote connects to an Internet service with the specified name and all
+    /// clients that connect to the same DNS service name will connect to the same 
+    /// Internet service regardless of which portal is used.</para>
+    /// <para>For test purposes a MeshLocalPortal connects to a local service provider
+    /// either calling the dispatch methods directly (MeshPortalDirect) or
+    /// using the wire encoding format to allow parameter serialization and deserialization 
+    /// to be tested (MeshPortalLocal). In this configuration, calls to different
+    /// MeshPortal instances result in dispatch to different Mesh services.</para>
     /// </summary>
     public abstract class MeshPortal {
+
+
+        public static GetPortalDelegate GetPortal;
+
 
         /// <summary>
         /// Return a MeshService object for the named portal service.
@@ -53,21 +71,6 @@ namespace Goedel.Mesh.Protocol {
         /// <returns>Mesh service object for API access to the service.</returns>
         public abstract MeshService GetService(string Service, string Account);
 
-        private static MeshPortal _Default;
-        /// <summary>
-        /// Specify the default portal. If not overriden, the default default is to
-        /// make a remote connection.
-        /// </summary>
-        public static MeshPortal Default {
-            get {
-                if (_Default == null) {
-                    _Default = new MeshPortalRemote();
-                    }
-                return _Default;
-                }
-
-            set => _Default = value;
-            }
 
         /// <summary>
         /// May be set to the default MeshService by a calling application.
@@ -77,18 +80,20 @@ namespace Goedel.Mesh.Protocol {
         }
 
 
+
     /// <summary>
-    /// Connection to network service using HTTP client.
-    /// </summary>
-    public class MeshPortalRemote : MeshPortal {
-
+	/// The new base class for the client and service side APIs.
+    /// </summary>		
+    public abstract partial class MeshService {
         /// <summary>
-        /// Default constructor.
+        /// Return a MeshService object for the named portal service.
         /// </summary>
-        public MeshPortalRemote () {
-
+        /// <param name="Address">Portal account address or domain name</param>
+        /// <returns>Mesh service object for API access to the service.</returns>
+        public static MeshService GetService(string Address) {
+            Address.SplitAccountIDService(out var Service, out var Account);
+            return GetService(Service, Account);
             }
-
 
         /// <summary>
         /// Return a MeshService object for the named portal service.
@@ -96,16 +101,17 @@ namespace Goedel.Mesh.Protocol {
         /// <param name="Account">The account to get.</param>
         /// <param name="Domain">The DNS name of the service to get the service from.</param> 
         /// <returns>The service instance</returns>
-        public override MeshService GetService(string Domain, string Account) {
+        public static MeshService GetService(string Domain, string Account) {
             //var URI = JPCProvider.WellKnownToURI(Service, MeshService.WellKnown, 
             //            MeshService.Discovery, false, true);
 
             //var Session = new WebRemoteSession(URI, Service, Account);
 
             var Session = new WebRemoteSession(Domain, MeshService.WellKnown, Account);
-            MeshServiceClient = new MeshServiceClient(Session);
+            var MeshServiceClient = new MeshServiceClient(Session);
             return MeshServiceClient;
             }
         }
+
 
     }
