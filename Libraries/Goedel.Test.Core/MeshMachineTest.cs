@@ -9,6 +9,7 @@ using Goedel.Utilities;
 using Goedel.Mesh.Protocol.Client;
 using Goedel.Mesh.Protocol;
 using Goedel.Mesh.Protocol.Server;
+using Goedel.Protocol;
 
 
 namespace Goedel.Test.Core {
@@ -19,15 +20,12 @@ namespace Goedel.Test.Core {
     /// stored as in-memory structures and never written to disk.
     /// </summary>
     public class MeshMachineTest : MeshMachineCore {
-        public string ServiceName = "example.com";
 
-        MeshPortalDirect MeshPortalDirect => meshPortalDirect ?? 
-            new MeshPortalDirect(ServiceName, MachineEnvironment.ServiceDirectory).
-                CacheValue(out meshPortalDirect);
 
-        MeshPortalDirect meshPortalDirect;
 
-        public override MeshService GetMeshClient(string account) => MeshPortalDirect.GetService(account);
+
+        public override MeshService GetMeshClient(string address) => 
+            MachineEnvironment.MeshPortalDirect.GetService(address);
 
 
 
@@ -57,7 +55,7 @@ namespace Goedel.Test.Core {
         Dictionary<string, KeyPair> DictionaryKeyPairByUDF = new Dictionary<string, KeyPair>();
 
 
-        public MachineEnvironment MachineEnvironment;
+        public TestMachineEnvironment MachineEnvironment;
 
 
         public override KeyCollection GetKeyCollection() => new KeyCollectionTest(this);
@@ -67,12 +65,12 @@ namespace Goedel.Test.Core {
         /// Separate persistence stores will be created.
         /// </summary>
         /// <param name="Name"></param>
-        public MeshMachineTest(MachineEnvironment machineEnvironment) :
-            base(machineEnvironment.Path) => MachineEnvironment = machineEnvironment;
+        public MeshMachineTest(TestMachineEnvironment machineEnvironment, string name = null) :
+            base(Path.Combine(machineEnvironment.Path,name)) => MachineEnvironment = machineEnvironment;
 
 
-        public MeshMachineTest(string name="Default") : this (new MachineEnvironment(name)) {
-            }
+        //public MeshMachineTest(string name="Default") : this (new MachineEnvironment(name)) {
+        //    }
 
 
         public void Persist(KeyPair keyPair) {
@@ -97,22 +95,24 @@ namespace Goedel.Test.Core {
 
 
         public static void GetContext(
+                TestMachineEnvironment machineEnvironment,
                 string nameAccount,
                 string nameMachine,
                 out MeshMachineTest machine,
                 out ContextDevice contextDevice) {
 
-            machine = new MeshMachineTest(name: nameMachine);
+            machine = new MeshMachineTest(machineEnvironment, nameMachine);
             contextDevice = ContextDevice.Generate(machine);
             }
 
         public static void GetContext(
+                TestMachineEnvironment machineEnvironment,
                 string nameAccount,
                 string nameMachine,
                 out MeshMachineTest machine,
                 out ContextDevice contextDevice,
                 out ContextMaster contextMaster) {
-            GetContext(nameAccount, nameMachine, out machine, out contextDevice);
+            GetContext(machineEnvironment, nameAccount, nameMachine, out machine, out contextDevice);
             contextMaster = contextDevice.GenerateMaster();
             }
 
