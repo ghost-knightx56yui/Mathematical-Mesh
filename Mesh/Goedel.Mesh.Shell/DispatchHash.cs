@@ -11,22 +11,22 @@ using Goedel.Cryptography.Jose;
 namespace Goedel.Mesh.Shell {
     public partial class Shell {
 
+        /// <summary>
+        /// Dispatch method to return a randomized string suitable for use as
+        /// a password.
+        /// </summary>
+        /// <param name="Options">The command line options.</param>
+        /// <returns>Mesh result instance</returns>
+        public override ShellResult FileRandom(FileRandom Options) => new ResultDigest() {
+            Success = true,
+            Digest = Cryptography.UDF.Random()
+            };
 
-        public override ShellResult FileEncrypt(FileEncrypt Options) {
-            throw new NYI();
-            }
-
-        public override ShellResult FileDecrypt(FileDecrypt Options) {
-            throw new NYI();
-            }
-
-        public override ShellResult FileRandom(FileRandom Options) {
-            return new ResultDigest() {
-                Success = true,
-                Digest = Cryptography.UDF.Random()
-                };
-            }
-
+        /// <summary>
+        /// Dispatch method
+        /// </summary>
+        /// <param name="Options">The command line options.</param>
+        /// <returns>Mesh result instance</returns>
         public override ShellResult FileUDF(FileUDF Options) {
             var inputFile = Options.Input.Value;
             var contentType = Options.ContentType.Value ?? MimeMapping.GetMimeMapping(inputFile) ?? "";
@@ -41,17 +41,25 @@ namespace Goedel.Mesh.Shell {
                 };
             }
 
-
+        /// <summary>
+        /// Dispatch method
+        /// </summary>
+        /// <param name="Options">The command line options.</param>
+        /// <returns>Mesh result instance</returns>
         public override ShellResult FileDigest(FileDigest Options) {
             var inputFile = Options.Input.Value;
             return new ResultDigest() {
                 Success = true,
-                Digest = inputFile.GetDigest(Options.AlgDigest.Value).ToStringBase16()
+                Digest = inputFile.GetDigestOfFile(Options.AlgDigest.Value).ToStringBase16()
                 };
             }
 
 
-
+        /// <summary>
+        /// Dispatch method
+        /// </summary>
+        /// <param name="Options">The command line options.</param>
+        /// <returns>Mesh result instance</returns>
         public override ShellResult FileCommitment(FileCommitment Options) {
             var inputFile = Options.Input.Value;
             var contentType = Options.ContentType.Value ?? MimeMapping.GetMimeMapping(inputFile) ?? "";
