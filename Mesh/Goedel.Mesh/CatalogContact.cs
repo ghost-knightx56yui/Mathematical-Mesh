@@ -68,14 +68,10 @@ namespace Goedel.Mesh {
 
         public CatalogEntryContact() => Key = UDF.Random();
 
-        public CatalogEntryContact(DareMessage contact) : this() {
-            Contact = contact;
-            }
+        public CatalogEntryContact(DareMessage contact) : this() => Contact = contact;
 
-        public CatalogEntryContact(Contact contact) : this() {
-            Contact = DareMessage.Encode(contact.GetBytes(tag: true),
+        public CatalogEntryContact(Contact contact) : this() => Contact = DareMessage.Encode(contact.GetBytes(tag: true),
                     contentType: "application/mmm");
-            }
         }
 
     }
