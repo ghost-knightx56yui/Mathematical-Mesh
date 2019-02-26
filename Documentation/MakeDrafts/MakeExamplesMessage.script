@@ -9,7 +9,7 @@
 
 #file MeshExamplesMessageMail "Examples\\ExamplesDAREMessageMail.md" CreateExamples Example
 
-Consider the following mail message:
+For example, consider the following mail message:
 
 ~~~~
 #{Example.MailMessageAsRFC822}~~~~
@@ -21,13 +21,14 @@ probably assumed would be encrypted. But if the subject line is encrypted togeth
 message body, a mail client must retrieve at least part of the message body to provide a 
 'folder' view.
 
-The following is a plaintext DARE Message in which the header fields of the mail message are 
-presented as annotations: 
+The plaintext form of the equivalent DARE Message encoding is:
 
 ~~~~
 #{JSONDebugWriter.Write (Example.MailMessageAsDAREPlaintext, false)}
 ~~~~
 
+This contains the same information as before but the mail message headers are 
+now presented as  a list of Encoded Data Sequences.
 
 #end file 
 
@@ -36,8 +37,8 @@ presented as annotations:
 The encoding of the 'From' header of the previous example as a plaintext EDS is as follows:
 
 ~~~~
-#{Example.EDSText}~~~~
-
+#{Example.EDSText}
+~~~~
 #end file 
 
 #file MeshExamplesMessageEncrypted "Examples\\MeshExamplesMessageEncrypted.md" CreateExamples Example
@@ -102,7 +103,9 @@ If a plaintext message contains EDS sequences, these are also in plaintext:
 
 #### Encrypted Message
 #% var CryptoStackEncrypt = Example.CryptoStackEncrypt;
-#% var Recipient = CryptoStackEncrypt.DARERecipient;
+#% var Recipient = CryptoStackEncrypt.Recipients[0] as Goedel.Test.Core.DareRecipientDebug;
+#% var MessageEnc = Example.MessageEnc;
+#% var Salt = MessageEnc.Header.Salt;
 
 The creator generates a master session key:
 
@@ -110,6 +113,7 @@ The creator generates a master session key:
 #{CryptoStackEncrypt.MasterSecret.ToStringBase16FormatHex()}
 ~~~~
 
+For each recipient of the message:
 
 The creator generates an ephemeral key:
 
@@ -125,7 +129,7 @@ The key agreement value is calculated:
 
 The key agreement value is used as the input to a HKDF key
 derivation function with the info parameter 
-#{DARERecipient.KDFSalt} to create the key used to wrap the master key:
+#{DareRecipient.KDFSalt.ToUTF8()} to create the key used to wrap the master key:
 
 ~~~~
 #{Recipient.EncryptionKey.ToStringBase16FormatHex()}
@@ -144,7 +148,7 @@ To encrypt a message, we first generate a unique salt value:
 
 
 ~~~~
-#{CryptoStackEncrypt.Salt.ToStringBase16FormatHex()}
+#{Salt.ToStringBase16FormatHex()}
 ~~~~
 
 The salt value and master key are used to generate the payload encryption
