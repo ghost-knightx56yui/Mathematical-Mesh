@@ -3,60 +3,14 @@
 #using Goedel.Mesh.Protocol
 #using Goedel.Mesh.Protocol.Server
 #using Goedel.Protocol
-#xclass ExampleGenerator ExampleGenerator
+#xclass ExampleGenerator CreateExamples
 
+#method MakeCryptographyExamples CreateExamples Example
+#% ExamplesAdvancedCoGeneration(Example);
+#% ExamplesAdvancedRecryption(Example);
+#% ExamplesAdvancedQuantum(Example);
+#end method
 
-#file ExamplesAdvancedSplitting "Examples\\ExamplesAdvancedSplitting.md" CreateExamples Example
-
-####Example: Securing a recovery record
-
-Alice decides to protect her recovery record using a set of five key shares, three of which
-will be required to recover the key.
-
-Alice's master secret is
-
-~~~~
-#{Example.AdvancedRecoveryMaster}
-~~~~
-
-The master secret is converted to an integer applying network byte order conventions.
-Since the master secret is 128 bits, it is guaranteed to be smaller than the modulus.
-The resulting value becomes the polynomial value a0.
-
-Since a threshold of #{Example.AdvancedRecoveryThreshold} shares is required, we will need a third order polynomial.
-The co-efficients of the polynomial a1, a2, a3 are random numbers smaller than the 
-modulus:
-
-
-~~~~
-#{Example.AdvancedRecoveryPolynomial}
-~~~~
-
-The master secret is the value f(0). The key shares are the values f(1), f(2)...f(5):
-
-~~~~
-#{Example.AdvancedRecoveryShareValues}
-~~~~
-
-The first byte of each share specifies the recovery information (quorum, x value), the
-remaining bytes specify the share value in network byte order:
-
-~~~~
-#{Example.AdvancedRecoverySharesHex}
-~~~~
-
-The key shares are encoded in Base32 for user presentation:
-
-~~~~
-#{Example.AdvancedRecoveryBase32}
-~~~~
-
-To recover the value f(0) from any three shares, we need to fit a polynomial curve to 
-the three points and use it to calculate the value at x=0 using the Lagrange polynomial
-basis.
-
-
-#end file
 
 #file ExamplesAdvancedCoGeneration "Examples\\ExamplesAdvancedCoGeneration.md" CreateExamples Example
 ####Example: Provisioning the Confirmation Service

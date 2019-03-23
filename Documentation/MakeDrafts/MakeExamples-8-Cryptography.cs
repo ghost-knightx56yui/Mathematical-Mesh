@@ -8,66 +8,17 @@ using System.IO;
 using System.Collections.Generic;
 using Goedel.Registry;
 namespace ExampleGenerator {
-	public partial class ExampleGenerator : global::Goedel.Registry.Script {
+	public partial class CreateExamples : global::Goedel.Registry.Script {
 
 		
 
 		//
-		// ExamplesAdvancedSplitting
+		// MakeCryptographyExamples
 		//
-		public static void ExamplesAdvancedSplitting (CreateExamples Example) { /* File  */
-			using (var _Output = new StreamWriter ("Examples\\ExamplesAdvancedSplitting.md")) {
-				var _Indent = ""; 
-				_Output.Write ("\n{0}", _Indent);
-				_Output.Write ("##Example: Securing a recovery record\n{0}", _Indent);
-				_Output.Write ("\n{0}", _Indent);
-				_Output.Write ("Alice decides to protect her recovery record using a set of five key shares, three of which\n{0}", _Indent);
-				_Output.Write ("will be required to recover the key.\n{0}", _Indent);
-				_Output.Write ("\n{0}", _Indent);
-				_Output.Write ("Alice's master secret is\n{0}", _Indent);
-				_Output.Write ("\n{0}", _Indent);
-				_Output.Write ("~~~~\n{0}", _Indent);
-				_Output.Write ("{1}\n{0}", _Indent, Example.AdvancedRecoveryMaster);
-				_Output.Write ("~~~~\n{0}", _Indent);
-				_Output.Write ("\n{0}", _Indent);
-				_Output.Write ("The master secret is converted to an integer applying network byte order conventions.\n{0}", _Indent);
-				_Output.Write ("Since the master secret is 128 bits, it is guaranteed to be smaller than the modulus.\n{0}", _Indent);
-				_Output.Write ("The resulting value becomes the polynomial value a0.\n{0}", _Indent);
-				_Output.Write ("\n{0}", _Indent);
-				_Output.Write ("Since a threshold of {1} shares is required, we will need a third order polynomial.\n{0}", _Indent, Example.AdvancedRecoveryThreshold);
-				_Output.Write ("The co-efficients of the polynomial a1, a2, a3 are random numbers smaller than the \n{0}", _Indent);
-				_Output.Write ("modulus:\n{0}", _Indent);
-				_Output.Write ("\n{0}", _Indent);
-				_Output.Write ("\n{0}", _Indent);
-				_Output.Write ("~~~~\n{0}", _Indent);
-				_Output.Write ("{1}\n{0}", _Indent, Example.AdvancedRecoveryPolynomial);
-				_Output.Write ("~~~~\n{0}", _Indent);
-				_Output.Write ("\n{0}", _Indent);
-				_Output.Write ("The master secret is the value f(0). The key shares are the values f(1), f(2)...f(5):\n{0}", _Indent);
-				_Output.Write ("\n{0}", _Indent);
-				_Output.Write ("~~~~\n{0}", _Indent);
-				_Output.Write ("{1}\n{0}", _Indent, Example.AdvancedRecoveryShareValues);
-				_Output.Write ("~~~~\n{0}", _Indent);
-				_Output.Write ("\n{0}", _Indent);
-				_Output.Write ("The first byte of each share specifies the recovery information (quorum, x value), the\n{0}", _Indent);
-				_Output.Write ("remaining bytes specify the share value in network byte order:\n{0}", _Indent);
-				_Output.Write ("\n{0}", _Indent);
-				_Output.Write ("~~~~\n{0}", _Indent);
-				_Output.Write ("{1}\n{0}", _Indent, Example.AdvancedRecoverySharesHex);
-				_Output.Write ("~~~~\n{0}", _Indent);
-				_Output.Write ("\n{0}", _Indent);
-				_Output.Write ("The key shares are encoded in Base32 for user presentation:\n{0}", _Indent);
-				_Output.Write ("\n{0}", _Indent);
-				_Output.Write ("~~~~\n{0}", _Indent);
-				_Output.Write ("{1}\n{0}", _Indent, Example.AdvancedRecoveryBase32);
-				_Output.Write ("~~~~\n{0}", _Indent);
-				_Output.Write ("\n{0}", _Indent);
-				_Output.Write ("To recover the value f(0) from any three shares, we need to fit a polynomial curve to \n{0}", _Indent);
-				_Output.Write ("the three points and use it to calculate the value at x=0 using the Lagrange polynomial\n{0}", _Indent);
-				_Output.Write ("basis.\n{0}", _Indent);
-				_Output.Write ("\n{0}", _Indent);
-				_Output.Write ("\n{0}", _Indent);
-				}
+		public void MakeCryptographyExamples (CreateExamples Example) {
+			 ExamplesAdvancedCoGeneration(Example);
+			 ExamplesAdvancedRecryption(Example);
+			 ExamplesAdvancedQuantum(Example);
 			}
 		
 
