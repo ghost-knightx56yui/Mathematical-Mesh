@@ -10,7 +10,7 @@ using Goedel.Persistence;
 using Goedel.Cryptography;
 using Goedel.Cryptography.Dare;
 
-namespace Goedel.Mesh.Protocol.Client {
+namespace Goedel.Mesh.Client {
 
     public class AccountDescription {
         public string Account;
@@ -48,6 +48,12 @@ namespace Goedel.Mesh.Protocol.Client {
         public CatalogEntryDevice DefaultCatalogEntryDevice = null;
 
         #endregion
+
+
+        public ProfileDevice DefaultDeviceProfile =>
+                    DefaultAccountEntry.ProfileDevice ??
+                    DefaultPendingEntry.ProfileDevice ??
+                    DefaultAdminEntry.ProfileDevice;
 
         ///<summary></summary>
         public AdminEntry DefaultAdminEntry { get; private set; }
@@ -88,7 +94,7 @@ namespace Goedel.Mesh.Protocol.Client {
                     ContainerType containerType = ContainerType.Chain,
                     DataEncoding dataEncoding = DataEncoding.JSON,
                     CryptoParameters cryptoParameters = null,
-                    keyCollection keyCollection = null,
+                    KeyCollection keyCollection = null,
                     bool readContainer = true) : base(
                         fileName, type, comment, 
                         fileStatus, containerType, dataEncoding, cryptoParameters,
