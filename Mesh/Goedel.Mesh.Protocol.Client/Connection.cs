@@ -7,22 +7,36 @@ using Goedel.Cryptography.Dare;
 using Goedel.Mesh;
 
 namespace Goedel.Mesh.Client {
-    public partial class ProfileEntry {
+
+
+    public partial class ConnectionItem {
+        public static object Initialize => null;
+
+        static ConnectionItem() => ContainerPersistenceStore.AddDictionary(_TagDictionary);
+        }
+
+    public partial class Connection {
+        public override string _PrimaryKey => ID;
+
 
         }
 
 
-    public partial class DeviceEntry {
-        public ProfileDevice ProfileDevice => profileDevice ??
-                ProfileDevice.Decode(EncodedProfileDevice).CacheValue(out profileDevice);
-        ProfileDevice profileDevice;
+    public partial class DeviceConnection {
+
+        public DareMessage EncodedProfileDevice => CatalogEntryDevice.EncodedProfileDevice;
+
+
         }
 
-    public partial class AdminEntry {
+    public partial class AdminConnection {
+
+
+
         /// <summary>
         /// Default constructor used for deserialization.
         /// </summary>
-        public AdminEntry() {
+        public AdminConnection() {
             }
 
         /// <summary>
@@ -32,7 +46,7 @@ namespace Goedel.Mesh.Client {
         /// <param name="algorithmSign"></param>
         /// <param name="algorithmEncrypt"></param>
         /// <returns></returns>
-        public static AdminEntry Generate(
+        public static AdminConnection Generate(
                 IMeshMachine meshMachine,
                 CryptoAlgorithmID algorithmSign = CryptoAlgorithmID.Default,
                 CryptoAlgorithmID algorithmEncrypt = CryptoAlgorithmID.Default) {
@@ -43,10 +57,10 @@ namespace Goedel.Mesh.Client {
             return Generate(meshMachine, profileMaster);
             }
 
-        public static AdminEntry Generate(
+        public static AdminConnection Generate(
                 IMeshMachine meshMachine,
                 ProfileMaster profileMaster ) {
-            return new AdminEntry() {
+            return new AdminConnection() {
 
                 };
 
@@ -55,13 +69,8 @@ namespace Goedel.Mesh.Client {
 
         }
 
-    public partial class AccountEntry {
 
-
-        }
-
-
-    public partial class PendingEntry {
+    public partial class PendingConnection {
 
 
         }

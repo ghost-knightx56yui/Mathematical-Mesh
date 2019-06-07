@@ -20,35 +20,32 @@ namespace Goedel.Mesh.Client {
 
         }
 
-    public partial class CatalogItem {
-        public static object Initialize => null;
-
-        static CatalogItem() => ContainerPersistenceStore.AddDictionary(_TagDictionary);
-        }
 
 
-    public class ContainerProfile : ContainerPersistenceStore {
 
-
-        //public ProfileDevice DefaultDeviceProfile =>
-        //            DefaultAccountEntry.ProfileDevice ??
-        //            DefaultPendingEntry.ProfileDevice ??
-        //            DefaultAdminEntry.ProfileDevice;
+    /// <summary>
+    /// Container persisting entries for the connection catalog. This is the only type of catalog that
+    /// is never synchronized to a service under any circumstance.
+    /// </summary>
+    public class PersistConnection : ContainerPersistenceStore {
 
         ///<summary></summary>
-        public AdminEntry DefaultAdminEntry { get; private set; }
+        public Connection DefaultEntry { get; private set; }
 
         ///<summary></summary>
-        public AccountEntry DefaultAccountEntry { get; private set; }
+        public PendingConnection DefaultPendingEntry { get; private set; }
 
-        ///<summary></summary>
-        public PendingEntry DefaultPendingEntry { get; private set; }
+        Dictionary<string, Connection> DictionaryLocal2Connection = new Dictionary<string, Connection>();
 
-
-        static ContainerProfile() {
+        ///<summary>Static initiaialization to force the static initialization of MeshItem and CatalogItem.</summary>
+        static PersistConnection() {
             _ = MeshItem.Initialize;
-            _ = CatalogItem.Initialize;
+            _ = ConnectionItem.Initialize;
+            _ = MeshProtocol.Initialize;
             }
+
+
+
 
         /// <summary>
         /// Open or create a persistence store in specified mode with 
@@ -68,7 +65,7 @@ namespace Goedel.Mesh.Client {
         /// <param name="fileStatus">The file status in which to open the container.</param>
         /// <param name="keyCollection">The key collection to use to resolve private keys.</param>
         /// <param name="readContainer">If true read the container to initialize the persistence store.</param>
-        public ContainerProfile(string fileName, string type = null,
+        public PersistConnection(string fileName, string type = null,
                     string comment = null, bool readOnly = false,
                     FileStatus fileStatus = FileStatus.ConcurrentLocked,
                     ContainerType containerType = ContainerType.Chain,
@@ -92,19 +89,19 @@ namespace Goedel.Mesh.Client {
 
 
         protected override void MemoryCommitUpdate(ContainerStoreEntry containerStoreEntry) {
-            var catalogItem = containerStoreEntry.JsonObject as CatalogItem;
+            var catalogItem = containerStoreEntry.JsonObject as Connection;
+
+            if (catalogItem.Local != null) {
+                DictionaryLocal2Connection.AddSafe(catalogItem.Local, catalogItem);
+                }
 
             switch (catalogItem) {
-                case AccountEntry accountEntry: {
-                    DefaultAccountEntry = accountEntry.Default ? accountEntry : DefaultAccountEntry ?? accountEntry;
-                    break;
-                    }
-                case AdminEntry adminEntry: {
-                    DefaultAdminEntry = adminEntry.Default ? adminEntry : DefaultAdminEntry ?? adminEntry;
-                    break;
-                    }
-                case PendingEntry pendingEntry: {
+                case PendingConnection pendingEntry: {
                     DefaultPendingEntry = pendingEntry.Default ? pendingEntry : DefaultPendingEntry ?? pendingEntry;
+                    break;
+                    }
+                case Connection adminEntry: {
+                    DefaultEntry = adminEntry.Default ? adminEntry : DefaultEntry ?? adminEntry;
                     break;
                     }
                 }
@@ -121,13 +118,17 @@ namespace Goedel.Mesh.Client {
             }
 
         /// <summary>
-        /// These are hacks of course because they only ever return the default profile.
+        /// Return a connection from the catalog by local name.
         /// </summary>
         /// <param name="local"></param>
         /// <returns></returns>
-        public AdminEntry GetAdmin(string local = null) => DefaultAdminEntry;
-        public AccountEntry GetAccount(string local = null) => DefaultAccountEntry;
-        public PendingEntry GetPending(string local = null) => DefaultPendingEntry;
+        public Connection GetConnection(string local = null) =>
+            (local == null) ? DefaultEntry : DictionaryLocal2Connection.GetValue(local, null);
+            
+
+        public PendingConnection GetPending(string local = null) =>
+            (local == null) ? DefaultPendingEntry : (DictionaryLocal2Connection.GetValue(local, null) as PendingConnection);
+
 
         }
     }
