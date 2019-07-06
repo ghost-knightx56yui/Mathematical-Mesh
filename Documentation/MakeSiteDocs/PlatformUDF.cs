@@ -1,17 +1,24 @@
-﻿using System.IO;
+﻿using System;
+using System.IO;
 using Goedel.Mesh.Test;
 using Goedel.Mesh.Shell;
 using Goedel.Test.Core;
-using Goedel.Protocol.Debug;
-using Goedel.Test;
+using Goedel.IO;
+using Goedel.Protocol;
+using Goedel.Utilities;
+using System.Linq;
 using Goedel.Cryptography;
 using System.Numerics;
+using System.Collections.Generic;
+using Goedel.Test;
 
 
 namespace ExampleGenerator {
+
+
     public partial class CreateExamples {
 
-        public bool All = false;
+
 
         public ResultKey ResultUDFNonce;
         public ResultKey ResultUDFSecret;
@@ -30,7 +37,8 @@ namespace ExampleGenerator {
 
         public string TestStringValue = "UDF Content Data";
 
-        public void UDFExamples() {
+
+        public void PlatformUDF() {
             // ToDo: need to do full cleanup on the key splitting.
             // ToDo: use the new primes
             // ToDo: also new method of compression
@@ -50,22 +58,8 @@ namespace ExampleGenerator {
             UDFSplitSecret = new Secret(128);
             UDFSplitShares = UDFSplitSecret.Split(5, 3, out UDFSplitPolynomial);
 
-
-
-
-
-
             }
 
-        public void MakeClean() {
-            var Process = System.Diagnostics.Process.Start("CMD.exe", "/C MakeClean");
-            Process.WaitForExit();
-            }
 
-        public void MakeDocs() {
-            var Process = All ? System.Diagnostics.Process.Start("CMD.exe", "/C MakeDocs") :
-                System.Diagnostics.Process.Start("CMD.exe", "/C MakeOneDoc");
-            Process.WaitForExit();
-            }
         }
     }

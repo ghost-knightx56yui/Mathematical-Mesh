@@ -14,74 +14,34 @@ using Goedel.Protocol;
 namespace Goedel.Mesh.Shell {
     public partial class Shell {
 
-        /// <summary>
-        /// Dispatch method
-        /// </summary>
-        /// <param name="Options">The command line options.</param>
-        /// <returns>Mesh result instance</returns>
-        public override ShellResult ProfileHello(ProfileHello Options) {
-            var meshClient = GetMeshClient(Options);
-            var jpcSession = GetJpcSession(Options);
-
-            var helloRequest = new HelloRequest();
-            var response = meshClient.Hello(helloRequest, jpcSession);
-
-            return new ResultHello() {
-                Success = true,
-                Response = response,
-                };
-            }
 
         /// <summary>
         /// Dispatch method
         /// </summary>
         /// <param name="Options">The command line options.</param>
         /// <returns>Mesh result instance</returns>
-        public override ShellResult ProfileCreate(ProfileCreate Options) {
+        public override ShellResult MeshCreate(MeshCreate Options) {
             var account = Options.NewAccountID.Value;
 
+            using (var contextMesh = MeshMachine.CreateMesh("main")) {
+
+                if (account != null) {
+                    var contextAccount = contextMesh.CreateAccount(account);
+                    }
+
+                return new ResultMasterCreate() {
+                    Success = true,
+                    ProfileMaster = contextMesh.ProfileMesh,
+                    CatalogEntryDevice = contextMesh.CatalogEntryDevice,
+                    MeshUDF = contextMesh.ProfileMesh.UDF,
+                    DeviceUDF = contextMesh.CatalogEntryDevice.UDF
+                    };
+
+                }
+
+
             throw new NYI();
-            //using (var context = GetContextDeviceUncached(Options)) {
-            //    context.GenerateMaster();
-            //    if (account != null) {
-            //        var result = context.CreateAccount(account);
-            //        }
-
-            //    return new ResultMasterCreate() {
-            //        Success = true,
-            //        DeviceUDF = context.ProfileDevice.UDF,
-            //        PersonalUDF = context.ProfileMaster.UDF,
-            //        ProfileDevice = context.ProfileDevice,
-            //        ProfileMaster = context.ProfileMaster,
-            //        Default = context.DefaultDevice,
-            //        Account = account
-            //        };
-
-            //    }
             }
-
-        /// <summary>
-        /// Register a profile to a new service. This is not currently supported.
-        /// </summary>
-        /// <param name="Options">The command line options.</param>
-        /// <returns>Mesh result instance</returns>
-        public override ShellResult ProfileRegister(ProfileRegister Options) {
-            var account = Options.NewAccountID.Value;
-            throw new NYI();
-            //using (var context = GetContextDeviceUncached(Options)) {
-
-            //    var result = context.CreateAccount(account);
-
-            //    return new ResultMasterCreate() {
-            //        Success = true,
-            //        DeviceUDF = context.ProfileDevice.UDF,
-            //        PersonalUDF = context.ProfileMaster.UDF,
-            //        Default = context.DefaultDevice,
-            //        Account = account
-            //        };
-            //    }
-            }
-
 
 
         /// <summary>
@@ -89,23 +49,7 @@ namespace Goedel.Mesh.Shell {
         /// </summary>
         /// <param name="Options">The command line options.</param>
         /// <returns>Mesh result instance</returns>
-        public override ShellResult ProfileSync(ProfileSync Options) {
-            throw new NYI();
-            //using (var contextDevice = GetContextDevice(Options)) {
-            //    var result = contextDevice.Sync();
-
-            //    return new ResultSync() {
-            //        Success = result.Success
-            //        };
-            //    }
-            }
-
-        /// <summary>
-        /// Dispatch method
-        /// </summary>
-        /// <param name="Options">The command line options.</param>
-        /// <returns>Mesh result instance</returns>
-        public override ShellResult ProfileEscrow(ProfileEscrow Options) {
+        public override ShellResult MeshEscrow(MeshEscrow Options) {
             throw new NYI();
             //using (var contextDevice = GetContextDevice(Options)) {
             //    var file = Options.File.Value ?? contextDevice.ProfileMaster.UDF+".escrow";
@@ -138,7 +82,7 @@ namespace Goedel.Mesh.Shell {
         /// </summary>
         /// <param name="Options">The command line options.</param>
         /// <returns>Mesh result instance</returns>
-        public override ShellResult ProfileRecover(ProfileRecover Options) {
+        public override ShellResult MeshRecover(MeshRecover Options) {
             var file = Options.File.Value;
             using (var contextDevice = GetContextDevice(Options)) {
                 // Read the escrow data from file
@@ -198,7 +142,7 @@ namespace Goedel.Mesh.Shell {
             }
 
 
-        public override ShellResult ProfileList(ProfileList Options) {
+        public override ShellResult MeshList(MeshList Options) {
             //var profiles = CatalogHost.GetProfiles();
             //var accounts = CatalogHost.GetAccountDescriptions();
             throw new NYI();
@@ -209,7 +153,7 @@ namespace Goedel.Mesh.Shell {
 
             }
 
-        public override ShellResult ProfileGet(ProfileGet Options) {
+        public override ShellResult MeshGet(MeshGet Options) {
             using (var contextDevice = GetContextDevice(Options)) {
                 // pull the Catalog Host
 
@@ -228,7 +172,7 @@ namespace Goedel.Mesh.Shell {
         /// </summary>
         /// <param name="Options">The command line options.</param>
         /// <returns>Mesh result instance</returns>
-        public override ShellResult ProfileExport(ProfileExport Options) {
+        public override ShellResult MeshExport(MeshExport Options) {
             // pull the Catalog Host
 
             // dump the default profile to a file
@@ -241,7 +185,7 @@ namespace Goedel.Mesh.Shell {
         /// </summary>
         /// <param name="Options">The command line options.</param>
         /// <returns>Mesh result instance</returns>
-        public override ShellResult ProfileImport(ProfileImport Options) {
+        public override ShellResult MeshImport(MeshImport Options) {
             // pull the Catalog Host
 
             // add the profile to the catalog
