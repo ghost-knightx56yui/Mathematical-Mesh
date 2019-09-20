@@ -41,7 +41,7 @@ namespace Goedel.Mesh.Client {
 	///
 	/// An entry in the Mesh linked logchain.
 	/// </summary>
-	public abstract partial class ConnectionItem : global::Goedel.Protocol.JSONObject {
+	public abstract partial class HostCatalogItem : global::Goedel.Protocol.JSONObject {
 
 		/// <summary>
         /// Tag identifying this class
@@ -85,7 +85,7 @@ namespace Goedel.Mesh.Client {
 	///
 	/// Describes a current or pending connection to a Mesh
 	/// </summary>
-	public partial class CatalogedMachine : ConnectionItem {
+	public partial class CatalogedMachine : HostCatalogItem {
         /// <summary>
         ///Unique object instance identifier.
         /// </summary>

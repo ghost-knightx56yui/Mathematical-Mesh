@@ -1,4 +1,4 @@
-﻿Protocol Goedel.Mesh.Client ConnectionItem ConnectionItem
+﻿Protocol Goedel.Mesh.Client HostCatalogItem HostCatalogItem
 	Description 
 		|An entry in the Mesh linked logchain.
 
