@@ -85,6 +85,55 @@ namespace Goedel.XUnit {
             }
 
         [Fact]
+        public void TestDHEd25519Agree() {
+
+            var KeyA = new CurveEdwards25519Private();
+            var KeyB = new CurveEdwards25519Private();
+
+            var AgreeAB = KeyA.Agreement(KeyB.Public);
+            var AgreeBA = KeyB.Agreement(KeyA.Public);
+
+            (AgreeAB.Y0 == AgreeBA.Y0).AssertTrue();
+            }
+
+
+        [Fact]
+        public void TestDHEd25519AgreeToPublic() {
+
+            var KeyA = new CurveEdwards25519Private();
+            var KeyAPublic = KeyA.Public;
+
+            var Result = KeyAPublic.Agreement();
+
+            var AgreeAB = KeyA.Agreement(Result.Public);
+
+            (AgreeAB.Y0 == Result.Agreement.Y0).AssertTrue();
+            }
+
+
+        [Fact]
+        public void TestDHEd25519AgreeRecryption() {
+
+            var KeyA = new CurveEdwards25519Private();
+            var KeyAPublic = KeyA.Public;
+
+
+            var RecryptKeys = KeyA.MakeRecryptionKeySet(2);
+
+            var Result = KeyAPublic.Agreement();
+
+            CurveEdwards25519[] Carry = new CurveEdwards25519[2];
+            Carry[0] = (RecryptKeys[0] as CurveEdwards25519Private).Agreement(Result.Public);
+            Carry[1] = (RecryptKeys[1] as CurveEdwards25519Private).Agreement(Result.Public);
+
+            var AgreeAB = KeyAPublic.Agreement(Carry);
+
+            (AgreeAB.Y0 == Result.Agreement.Y0).AssertTrue();
+            }
+
+
+
+        [Fact]
         public void Ed448RecoverX() {
             BigInteger Curve448BaseY = (
                 "298819210078481492676017930443930673437544040154080242095928241" +
@@ -137,52 +186,6 @@ namespace Goedel.XUnit {
 
         /// <summary></summary>
 
-        [Fact]
-        public void TestDHEd25519Agree() {
-
-            var KeyA = new CurveEdwards25519Private();
-            var KeyB = new CurveEdwards25519Private();
-
-            var AgreeAB = KeyA.Agreement(KeyB.Public);
-            var AgreeBA = KeyB.Agreement(KeyA.Public);
-
-            (AgreeAB.Y0 == AgreeBA.Y0).AssertTrue();
-            }
-
-
-        [Fact]
-        public void TestDHEd25519AgreeToPublic() {
-
-            var KeyA = new CurveEdwards25519Private();
-            var KeyAPublic = KeyA.Public;
-
-            var Result = KeyAPublic.Agreement();
-
-            var AgreeAB = KeyA.Agreement(Result.Public);
-
-            (AgreeAB.Y0 == Result.Agreement.Y0).AssertTrue();
-            }
-
-
-        [Fact]
-        public void TestDHEd25519AgreeRecryption() {
-
-            var KeyA = new CurveEdwards25519Private();
-            var KeyAPublic = KeyA.Public;
-
-
-            var RecryptKeys = KeyA.MakeRecryptionKeySet(2);
-
-            var Result = KeyAPublic.Agreement();
-
-            CurveEdwards25519[] Carry = new CurveEdwards25519[2];
-            Carry[0] = (RecryptKeys[0] as CurveEdwards25519Private).Agreement(Result.Public);
-            Carry[1] = (RecryptKeys[1] as CurveEdwards25519Private).Agreement(Result.Public);
-
-            var AgreeAB = KeyAPublic.Agreement(Carry);
-
-            (AgreeAB.Y0 == Result.Agreement.Y0).AssertTrue();
-            }
 
 
 
