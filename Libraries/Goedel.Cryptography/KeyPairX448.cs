@@ -41,8 +41,8 @@ namespace Goedel.Cryptography {
         public override byte[] PublicData => PublicKey.Encoding;
         #endregion
 
-        KeySecurity KeyType = KeySecurity.Public;
-        byte[] EncodedPrivateKey = null;
+        KeySecurity keyType = KeySecurity.Public;
+        byte[] encodedPrivateKey = null;
 
         /// <summary>
         /// Construct a KeyPairEd25519 instance for the specified key data in interchange 
@@ -60,13 +60,13 @@ namespace Goedel.Cryptography {
                     CryptoAlgorithmID cryptoAlgorithmID = CryptoAlgorithmID.Default) {
 
             CryptoAlgorithmID = cryptoAlgorithmID.DefaultMeta(CryptoAlgorithmID.Ed448);
-            KeyType = keyType;
+            this.keyType = keyType;
             KeyUses = keyUses;
             if (keyType == KeySecurity.Public) {
                 PublicKey = new CurveX448Public(key);
                 }
             else {
-                EncodedPrivateKey = key;
+                encodedPrivateKey = key;
                 var privateKey = new CurveX448Private(key);
                 PublicKey = privateKey.Public;
                 if (keyType == KeySecurity.Exportable) {
@@ -79,6 +79,24 @@ namespace Goedel.Cryptography {
             PKIXPublicKeyECDH = new PKIXPublicKeyEd448(PublicKey.Encoding);
             }
 
+
+        /// <summary>
+        /// Construct a key via parameters presented to KDF-HMAC-SHA-2-512. 
+        /// <para>The values <paramref name="ikm"/> and <paramref name="salt"/> are used to
+        /// generate the key data value as specified by RFC8032.</para>
+        /// </summary>
+        /// <param name="ikm">The initial keying material.</param>
+        /// <param name="salt">Salt value.</param>
+        /// <param name="keyType">The key type.</param>
+        /// <param name="keyUses">The permitted key uses.</param>
+        /// <param name="cryptoAlgorithmID">Specifies the default algorithm variation for use
+        /// in signature operations.</param>
+        public KeyPairX448(byte[] ikm, byte[] salt,
+                    KeySecurity keyType = KeySecurity.Public,
+                    KeyUses keyUses = KeyUses.Any,
+                    CryptoAlgorithmID cryptoAlgorithmID = CryptoAlgorithmID.Default) :
+                    this(KeyDeriveHKDF.Derive(ikm, salt, null, 256, CryptoAlgorithmID.HMAC_SHA_2_512), keyType, keyUses, cryptoAlgorithmID) {
+            }
 
         /// <summary>
         /// Construct a KeyPairEd25519 instance for a secret scalar. This is used to create
@@ -94,7 +112,7 @@ namespace Goedel.Cryptography {
                     CryptoAlgorithmID cryptoAlgorithmID = CryptoAlgorithmID.Default) {
             CryptoAlgorithmID = cryptoAlgorithmID.DefaultMeta(CryptoAlgorithmID.Ed448);
             PrivateKey = privateKey;
-            KeyType = KeySecurity.Bound;
+            keyType = KeySecurity.Bound;
             KeyUses = keyUses;
             }
 
@@ -166,8 +184,8 @@ namespace Goedel.Cryptography {
         /// <param name="keyCollection"></param>
         public override void Persist(KeyCollection keyCollection) {
             Assert.True(PersistPending);
-            var pkix = PKIXPrivateKeyECDH ?? new PKIXPrivateKeyX448() { Data = EncodedPrivateKey };
-            keyCollection.Persist(UDF, pkix, KeyType.IsExportable());
+            var pkix = PKIXPrivateKeyECDH ?? new PKIXPrivateKeyX448() { Data = encodedPrivateKey };
+            keyCollection.Persist(UDF, pkix, keyType.IsExportable());
             }
 
         #region // Operations
