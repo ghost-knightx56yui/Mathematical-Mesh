@@ -199,7 +199,7 @@ namespace Goedel.Cryptography.Algorithms {
         /// Encode this point in the compressed buffer representation
         /// </summary>
         /// <returns>The encoded point.</returns>
-        public byte[] Encode() {
+        public override byte[] Encode() {
             Translate(out var X0, out var Y0);
 
             byte[] Buffer = new byte[57];
@@ -229,9 +229,45 @@ namespace Goedel.Cryptography.Algorithms {
             }
 
 
+        public BigInteger GetK(
+        CryptoAlgorithmID algorithmID,
+            byte[] Rs,
+            byte[] data,
+            byte[] context = null) => GetK(Dom4(algorithmID, context), Rs, data);
 
 
-        //readonly static byte[] ZeroByteArray = new byte[0] { };
+
+        public override BigInteger GetK(
+                byte[] dom2,
+                byte[] Rs,
+                byte[] data) => HashModQ(dom2, Rs, Encode(), data);
+
+        public static byte[] Dom4(CryptoAlgorithmID cryptoAlgorithm, byte[] y) {
+            byte x = 0;
+            switch (cryptoAlgorithm) {
+                case CryptoAlgorithmID.Ed448: {
+                    x = 0;
+                    break;
+                    }
+                case CryptoAlgorithmID.Ed448ph: {
+                    x = 1;
+                    break;
+                    }
+                }
+
+            var Buffer = new MemoryStream();
+            Buffer.Write("SigEd448".ToBytes());
+            Buffer.WriteByte(x);
+            if (y == null) {
+                Buffer.WriteByte(0);
+                }
+            else {
+                Buffer.WriteByte((byte)y.Length);
+                Buffer.Write(y);
+                }
+            return Buffer.ToArray();
+            }
+
 
 
         /// <summary>
@@ -288,10 +324,15 @@ namespace Goedel.Cryptography.Algorithms {
                 return false;
                 }
 
-            var h = HashModQ(Context, Rs, Public, Message);
+            var k = GetK(Context, Rs, Message);
+
+            return Verify(k, s, R);
+            }
+
+        public override bool Verify(BigInteger k, BigInteger s, CurveEdwards R) {
 
             var sB = Base.Multiply(s);
-            var hA = Multiply(h);
+            var hA = Multiply(k);
             var Rha = hA.Add(R);
 
             var Result = sB.Equal(Rha);
@@ -299,7 +340,8 @@ namespace Goedel.Cryptography.Algorithms {
             return Result;
             }
 
-
+        public override ThresholdCoordinatorEdwards Coordinator() =>
+                new ThresholdCoordinatorEdwards448(this);
         }
 
 
@@ -401,7 +443,7 @@ namespace Goedel.Cryptography.Algorithms {
     /// <summary>
     /// Manages the private key.
     /// </summary>
-    public class CurveEdwards448Private : IKeyAdvancedPrivate {
+    public class CurveEdwards448Private : CurveEdwardsPrivate {
 
         /// <summary>The random secret used to generate the private key</summary>
         byte[] Secret { get; }
@@ -419,6 +461,7 @@ namespace Goedel.Cryptography.Algorithms {
 
         /// <summary>The corresponding public key</summary>
         public CurveEdwards448Public Public { get; }
+        public override CurveEdwards PublicPoint => Public.Public;
 
         /// <summary>The wire encoding. Null if the key is not exportable</summary>
         public byte[] Encoding { get; }
@@ -550,62 +593,19 @@ namespace Goedel.Cryptography.Algorithms {
             return Copy;
             }
 
-        static byte[] Dom4(byte x, byte[] y) {
-            var Buffer = new MemoryStream("SigEd448".ToBytes());
-            Buffer.WriteByte(x);
-            Buffer.Write(y);
-            return Buffer.ToArray();
-            }
-
-        /// <summary>
-        ///    Sign a message using the public key according to RFC8032
-        ///    
-        ///    The inputs to the signing procedure is the private key, a 57-octet
-        ///    string, a flag F, which is 0 for Ed448, 1 for Ed448ph, context C of
-        ///    at most 255 octets, and a message M of arbitrary size.
-        /// 
-        ///    1.  Hash the private key, 57 octets, using SHAKE256(x, 114).  Let h
-        ///        denote the resulting digest.Construct the secret scalar s from
-        ///        the first half of the digest, and the corresponding public key A,
-        ///        as described in the previous section.Let prefix denote the
-        ///        second half of the hash digest, h[57],..., h[113].
-        /// 
-        ///    2.  Compute SHAKE256(dom4(F, C) || prefix || PH(M), 114), where M is
-        ///        the message to be signed, F is 1 for Ed448ph, 0 for Ed448, and C
-        ///        is the context to use.Interpret the 114-octet digest as a
-        ///        little-endian integer r.
-        /// 
-        ///    3.  Compute the point[r] B.  For efficiency, do this by first
-        ///        reducing r modulo L, the group order of B.Let the string R be
-        ///        the encoding of this point.
-        /// 
-        ///    4.  Compute SHAKE256(dom4(F, C) || R || A || PH(M), 114), and
-        ///        interpret the 114-octet digest as a little-endian integer k.
-        /// 
-        ///    5.  Compute S = (r + k * s) mod L.For efficiency, again reduce k
-        ///        modulo L first.
-        /// 
-        ///    6.  Form the signature of the concatenation of R (57 octets) and the
-        ///        little-endian encoding of S(57 octets; the ten most significant
-        ///       bits of the final octets are always zero).
-        /// </summary>
-        /// <remarks>This method does not prehash the message data since if
-        /// prehashing is desired, it is because the data needs to be hashed
-        /// before being presented.</remarks>
-        /// <param name="message">The message</param>
-        /// <param name="context">Context value, if used.</param>
-        /// <returns>The encoded signature data</returns>
-        public byte[] Sign(byte[] message, byte[] context = null) {
-
+        public override (BigInteger, byte[]) PreSign(byte[] message, byte[] context = null) {
             var r = CurveEdwards448.HashModQ(context, HashPrefix, message);
             var R = CurveEdwards448.Base.Multiply(r);
             var Rs = R.Encode();
+            return (r, Rs);
+            }
 
-            var h = CurveEdwards448.HashModQ(context, Rs, Public.Encoding, message);
-            var s = (r + h * Private) % CurveEdwards448.Q;
+        public override BigInteger Sign(BigInteger k, BigInteger r) {
+            return (r + k * Private) % DomainParameters.Curve448.Q;
+            }
 
-            var Bs = s.ToByteArrayLittleEndian(); // Is little endian conversion.
-
+        public override byte[] EncodeSignature(byte[] Rs, BigInteger scalar) {
+            var Bs = scalar.ToByteArrayLittleEndian();
             var Result = new byte[114]; // Is set to zeros
             Array.Copy(Rs, Result, Rs.Length); // little endian so trailing zeroes don't matter.
             Array.Copy(Bs, 0, Result, 57, Bs.Length);
@@ -614,12 +614,71 @@ namespace Goedel.Cryptography.Algorithms {
             }
 
 
+
+
+        ///// <summary>
+        /////    Sign a message using the public key according to RFC8032
+        /////    
+        /////    The inputs to the signing procedure is the private key, a 57-octet
+        /////    string, a flag F, which is 0 for Ed448, 1 for Ed448ph, context C of
+        /////    at most 255 octets, and a message M of arbitrary size.
+        ///// 
+        /////    1.  Hash the private key, 57 octets, using SHAKE256(x, 114).  Let h
+        /////        denote the resulting digest.Construct the secret scalar s from
+        /////        the first half of the digest, and the corresponding public key A,
+        /////        as described in the previous section.Let prefix denote the
+        /////        second half of the hash digest, h[57],..., h[113].
+        ///// 
+        /////    2.  Compute SHAKE256(dom4(F, C) || prefix || PH(M), 114), where M is
+        /////        the message to be signed, F is 1 for Ed448ph, 0 for Ed448, and C
+        /////        is the context to use.Interpret the 114-octet digest as a
+        /////        little-endian integer r.
+        ///// 
+        /////    3.  Compute the point[r] B.  For efficiency, do this by first
+        /////        reducing r modulo L, the group order of B.Let the string R be
+        /////        the encoding of this point.
+        ///// 
+        /////    4.  Compute SHAKE256(dom4(F, C) || R || A || PH(M), 114), and
+        /////        interpret the 114-octet digest as a little-endian integer k.
+        ///// 
+        /////    5.  Compute S = (r + k * s) mod L.For efficiency, again reduce k
+        /////        modulo L first.
+        ///// 
+        /////    6.  Form the signature of the concatenation of R (57 octets) and the
+        /////        little-endian encoding of S(57 octets; the ten most significant
+        /////       bits of the final octets are always zero).
+        ///// </summary>
+        ///// <remarks>This method does not prehash the message data since if
+        ///// prehashing is desired, it is because the data needs to be hashed
+        ///// before being presented.</remarks>
+        ///// <param name="message">The message</param>
+        ///// <param name="context">Context value, if used.</param>
+        ///// <returns>The encoded signature data</returns>
+        //public byte[] Sign(byte[] message, byte[] context = null) {
+
+        //    var r = CurveEdwards448.HashModQ(context, HashPrefix, message);
+        //    var R = CurveEdwards448.Base.Multiply(r);
+        //    var Rs = R.Encode();
+
+        //    var h = CurveEdwards448.HashModQ(context, Rs, Public.Encoding, message);
+        //    var s = (r + h * Private) % CurveEdwards448.Q;
+
+        //    var Bs = s.ToByteArrayLittleEndian(); // Is little endian conversion.
+
+        //    var Result = new byte[114]; // Is set to zeros
+        //    Array.Copy(Rs, Result, Rs.Length); // little endian so trailing zeroes don't matter.
+        //    Array.Copy(Bs, 0, Result, 57, Bs.Length);
+
+        //    return Result;
+        //    }
+
+
         /// <summary>
         /// Perform a partial key agreement.
         /// </summary>
         /// <param name="keyPair">The key pair to perform the agreement against.</param>
         /// <returns>The key agreement result.</returns>
-        public KeyAgreementResult Agreement(KeyPair keyPair) {
+        public override KeyAgreementResult Agreement(KeyPair keyPair) {
             var publicKey = (keyPair as KeyPairEd448).PublicKey;
             var agreement = Agreement(publicKey);
             return new CurveEdwards448Result() { AgreementEd448 = agreement };
@@ -659,7 +718,7 @@ namespace Goedel.Cryptography.Algorithms {
         /// </summary>
         /// <param name="shares">The number of keys to create.</param>
         /// <returns>The created keys</returns>
-        public IKeyAdvancedPrivate[] MakeRecryptionKeySet(int shares) {
+        public override IKeyAdvancedPrivate[] MakeRecryptionKeySet(int shares) {
             BigInteger Accumulator = 0;
             var Result = new IKeyAdvancedPrivate[shares];
 
@@ -694,7 +753,7 @@ namespace Goedel.Cryptography.Algorithms {
         /// </summary>
         /// <param name="Shares">Number of shares to create</param>
         /// <returns>Array shares.</returns>
-        public IKeyAdvancedPrivate CompleteRecryptionKeySet(IEnumerable<KeyPair> Shares) {
+        public override IKeyAdvancedPrivate CompleteRecryptionKeySet(IEnumerable<KeyPair> Shares) {
             BigInteger Accumulator = 0;
 
             foreach (var share in Shares) {
@@ -729,7 +788,7 @@ namespace Goedel.Cryptography.Algorithms {
         /// </summary>
         /// <param name="contribution">The key contribution.</param>
         /// <returns>The composite key</returns>
-        public IKeyAdvancedPrivate Combine(IKeyAdvancedPrivate contribution,
+        public override IKeyAdvancedPrivate Combine(IKeyAdvancedPrivate contribution,
                     KeySecurity keySecurity = KeySecurity.Bound,
                     KeyUses keyUses = KeyUses.Any) =>
             Combine(contribution as CurveEdwards448Private, keySecurity, keyUses);

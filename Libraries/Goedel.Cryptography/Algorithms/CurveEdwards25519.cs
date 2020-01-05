@@ -2,6 +2,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Numerics;
 using System.Security.Cryptography;
 
@@ -200,10 +201,6 @@ namespace Goedel.Cryptography.Algorithms {
             T = T3;
             }
 
-
-
-
-
         /// <summary>
         /// Generate the public parameter (a point on the curve)
         /// </summary>
@@ -215,7 +212,7 @@ namespace Goedel.Cryptography.Algorithms {
         /// Encode this point in the compressed buffer representation
         /// </summary>
         /// <returns>The point encoded in the compressed buffer representation.</returns>
-        public byte[] Encode() {
+        public override byte[] Encode() {
 
             Translate(out var X0, out var Y0);
 
@@ -246,6 +243,55 @@ namespace Goedel.Cryptography.Algorithms {
             }
 
         readonly static byte[] ZeroByteArray = new byte[0] { };
+
+
+
+
+        public BigInteger GetK(
+                CryptoAlgorithmID algorithmID,
+                byte[] Rs,
+                byte[] data,
+                byte[] context = null) => GetK(Dom2(algorithmID, context), Rs, data);
+            
+
+
+        public override BigInteger GetK(
+                byte[] dom2,
+                byte[] Rs,
+                byte[] data) => HashModQ(dom2, Rs, Encode(), data);
+
+
+
+        public static byte[] Dom2(
+                CryptoAlgorithmID cryptoAlgorithm,
+                byte[] y) {
+            byte x = 0;
+            switch (cryptoAlgorithm) {
+                case CryptoAlgorithmID.Ed25519: return null;
+                case CryptoAlgorithmID.Ed25519ph: {
+                    x = 1;
+                    break;
+                    }
+                case CryptoAlgorithmID.Ed25519ctx: {
+                    x = 0;
+                    break;
+                    }
+                }
+
+            var Buffer = new MemoryStream();
+            Buffer.Write("SigEd25519 no Ed25519 collisions".ToBytes());
+            Buffer.WriteByte(x);
+            if (y == null) {
+                Buffer.WriteByte(0);
+                }
+            else {
+                Buffer.WriteByte((byte)y.Length);
+                Buffer.Write(y);
+                }
+            return Buffer.ToArray();
+            }
+
+
         /// <summary>
         /// Calculate the SHA-2-512 hash of the inputs, convert to an integer and reduce
         /// modulo the subgroup.
@@ -288,12 +334,11 @@ namespace Goedel.Cryptography.Algorithms {
         /// <remarks>This method does not prehash the message data since if
         /// prehashing is desired, it is because the data needs to be hashed
         /// before being presented.</remarks>
-        /// <param name="Public">The public key</param>
         /// <param name="Message">The message data.</param>
         /// <param name="Signature">The encoded signature data.</param>
         /// <param name="Context">Context value, if used.</param>
         /// <returns>True if signature verification succeeded, otherwise false.</returns>
-        public bool VerifySignature(byte[] Public, byte[] Message, byte[] Signature, byte[] Context = null) {
+        public bool VerifySignature(byte[] Message, byte[] Signature, byte[] Context = null) {
 
             // 1. To verify a signature on a message M using public key A, with F
             //    being 0 for Ed25519ctx, 1 for Ed25519ph, and if Ed25519ctx or
@@ -322,10 +367,15 @@ namespace Goedel.Cryptography.Algorithms {
                 return false;
                 }
 
-            var h = HashModQ(Context, Rs, Public, Message);
+            var k = GetK(Context, Rs, Message);
+
+            return Verify(k, s, R);
+            }
+
+        public override bool Verify(BigInteger k, BigInteger s, CurveEdwards R) {
 
             var sB = Base.Multiply(s);
-            var hA = Multiply(h);
+            var hA = Multiply(k);
             var Rha = hA.Add(R);
 
             var Result = sB.Equal(Rha);
@@ -333,6 +383,9 @@ namespace Goedel.Cryptography.Algorithms {
             return Result;
             }
 
+
+        public override ThresholdCoordinatorEdwards Coordinator() =>
+            new ThresholdCoordinatorEdwards25519(this);
 
         }
 
@@ -438,7 +491,7 @@ namespace Goedel.Cryptography.Algorithms {
 
             var A = CurveEdwards25519.Decode(Public);
 
-            return A.VerifySignature(Public, Message, Signature, Context);
+            return A.VerifySignature(Message, Signature, Context);
             }
 
 
@@ -453,7 +506,7 @@ namespace Goedel.Cryptography.Algorithms {
         /// <param name="Context">Context value, if used.</param>
         /// <returns>True if signature verification succeeded, otherwise false.</returns>
         public bool Verify(byte[] Message, byte[] Signature, byte[] Context = null) =>
-            Public.VerifySignature(Encoding, Message, Signature, Context);
+            Public.VerifySignature(Message, Signature, Context);
 
 
 
@@ -464,7 +517,7 @@ namespace Goedel.Cryptography.Algorithms {
     /// <summary>
     /// Manages the private key.
     /// </summary>
-    public class CurveEdwards25519Private : IKeyAdvancedPrivate {
+    public class CurveEdwards25519Private : CurveEdwardsPrivate  {
 
         /// <summary>The random secret used to generate the private key</summary>
         byte[] Secret { get; }
@@ -477,6 +530,7 @@ namespace Goedel.Cryptography.Algorithms {
 
         /// <summary>The corresponding public key</summary>
         public CurveEdwards25519Public Public { get; }
+        public override CurveEdwards PublicPoint => Public.Public;
 
         /// <summary>The wire encoding. Null if the key is not exportable</summary>
         public byte[] Encoding { get; }
@@ -484,8 +538,7 @@ namespace Goedel.Cryptography.Algorithms {
         /// <summary>If true, this is a recryption key.</summary>
         public bool IsRecryption { get; set; } = false;
 
-        /// <summary>The private key, i.e. a scalar</summary>
-        public BigInteger Private { get; }
+
 
 
         /// <summary>
@@ -611,58 +664,26 @@ namespace Goedel.Cryptography.Algorithms {
             }
 
 
-
-        /// <summary>
-        /// Sign a message using the public key according to RFC8032
-        /// </summary>
-        /// <remarks>This method does not prehash the message data since if
-        /// prehashing is desired, it is because the data needs to be hashed
-        /// before being presented.</remarks>
-        /// <param name="message">The message</param>
-        /// <param name="context">Context value, if used.</param>
-        /// <returns>The encoded signature data</returns>
-        public byte[] Sign(byte[] message, byte[] context = null) {
-
-            // 1.Hash the private key, 32 octets, using SHA-512.  Let h denote the
-            // resulting digest. Construct the secret scalar s from the first
-            // half of the digest, and the corresponding public key A, as
-            // described in the previous section.Let prefix denote the second
-            // half of the hash digest, h[32],..., h[63].
-
-            // 2.  Compute SHA-512(dom2(F, C) || prefix || PH(M)), where M is the
-            // message to be signed.Interpret the 64-octet digest as a little-
-            // endian integer r.
-
-            // 3.  Compute the point[r]B. For efficiency, do this by first
-            // reducing r modulo L, the group order of B.Let the string R be
-            // the encoding of this point.
-
-            // 4.  Compute SHA512(dom2(F, C) || R || A || PH(M)), and interpret the
-            // 64-octet digest as a little-endian integer k.
-
-            // 5.  Compute S = (r + k * s) mod L.For efficiency, again reduce k
-            // modulo L first.
-
-            // 6.  Form the signature of the concatenation of R (32 octets) and the
-            // little-endian encoding of S(32 octets; the three most
-            // significant bits of the final octet are always zero).
-
-
+        public override (BigInteger, byte[]) PreSign(byte[] message, byte[] context = null) {
             var r = CurveEdwards25519.HashModQ(context, HashPrefix, message);
             var R = CurveEdwards25519.Base.Multiply(r);
             var Rs = R.Encode();
+            return (r, Rs);
+            }
 
-            var k = CurveEdwards25519.HashModQ(context, Rs, Public.Encoding, message);
-            var S = (r + k * Private) % DomainParameters.Curve25519.Q;
+        public override BigInteger Sign (BigInteger k, BigInteger r) {
+            return (r + k * Private) % DomainParameters.Curve25519.Q;
+            }
 
-            var Bs = S.ToByteArrayLittleEndian();
-
+        public override byte[] EncodeSignature(byte[] r, BigInteger scalar) {
+            var Bs = scalar.ToByteArrayLittleEndian();
             var Result = new byte[64];
-            Array.Copy(Rs, Result, Rs.Length);
+            Array.Copy(r, Result, r.Length);
             Array.Copy(Bs, 0, Result, 32, Bs.Length);
 
             return Result;
             }
+
 
 
         /// <summary>
@@ -670,7 +691,7 @@ namespace Goedel.Cryptography.Algorithms {
         /// </summary>
         /// <param name="keyPair">The key pair to perform the agreement against.</param>
         /// <returns>The key agreement result.</returns>
-        public KeyAgreementResult Agreement(KeyPair keyPair) {
+        public override KeyAgreementResult Agreement(KeyPair keyPair) {
             var publicKey = (keyPair as KeyPairEd25519).PublicKey;
             var agreement = Agreement(publicKey);
             return new CurveEdwards25519Result() { AgreementEd25519 = agreement };
@@ -711,7 +732,7 @@ namespace Goedel.Cryptography.Algorithms {
         /// </summary>
         /// <param name="shares">The number of keys to create.</param>
         /// <returns>The created keys</returns>
-        public IKeyAdvancedPrivate[] MakeRecryptionKeySet(int shares) {
+        public override IKeyAdvancedPrivate[] MakeRecryptionKeySet(int shares) {
             BigInteger Accumulator = 0;
             var Result = new IKeyAdvancedPrivate[shares];
 
@@ -737,7 +758,7 @@ namespace Goedel.Cryptography.Algorithms {
         /// </summary>
         /// <param name="Shares">Number of shares to create</param>
         /// <returns>Array shares.</returns>
-        public IKeyAdvancedPrivate CompleteRecryptionKeySet(IEnumerable<KeyPair> Shares) {
+        public override IKeyAdvancedPrivate CompleteRecryptionKeySet(IEnumerable<KeyPair> Shares) {
             BigInteger Accumulator = 0;
 
             foreach (var share in Shares) {
@@ -772,7 +793,7 @@ namespace Goedel.Cryptography.Algorithms {
         /// </summary>
         /// <param name="contribution">The key contribution.</param>
         /// <returns>The composite key</returns>
-        public IKeyAdvancedPrivate Combine(IKeyAdvancedPrivate contribution,
+        public override IKeyAdvancedPrivate Combine(IKeyAdvancedPrivate contribution,
                     KeySecurity keySecurity = KeySecurity.Bound,
                     KeyUses keyUses = KeyUses.Any) =>
             Combine(contribution as CurveEdwards25519Private, keySecurity, keyUses);

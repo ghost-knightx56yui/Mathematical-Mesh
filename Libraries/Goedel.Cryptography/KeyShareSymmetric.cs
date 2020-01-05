@@ -28,11 +28,115 @@ using System.Numerics;
 
 namespace Goedel.Cryptography {
 
+
+    public class Shared {
+        public BigInteger Prime;
+        public virtual BigInteger Value { get; set; }
+
+        public Shared() {
+            throw new NYI();
+            }
+
+        public Shared(BigInteger Value, BigInteger Prime) {
+            
+            }
+
+        /// <summary>
+        /// Create a set of N key shares with a quorum of K.
+        /// </summary>
+        /// <param name="t">Quorum of key shares required to reconstruct the secret.</param>
+        /// <param name="polynomial">The polynomial co-efficients generated.</param>
+        /// <returns>The key shares created.</returns>
+        public virtual void Split(KeyShare[] keyShares, int t, out BigInteger[] polynomial) {
+            var n = keyShares.Length;
+
+            polynomial = new BigInteger[t];
+            polynomial[0] = Value;
+
+            Console.WriteLine("Key = {0} ", polynomial[0]);
+
+            for (int i = 2; i < t; i++) {
+                polynomial[i] = BigNumber.Random(Prime);
+                }
+
+            for (int i = 0; i < n; i++) {
+                keyShares[i].Index = i; 
+                keyShares[i].Value = PolyMod(i + 1, polynomial, Prime);
+                keyShares[i].Prime = Prime;
+                }
+
+            return;
+            }
+
+        // Note here that since BigInteger is a structure, not a class, we don't
+        // need to worry about boxing or call by value issues
+        BigInteger PolyMod(int x, BigInteger[] polyNomial, BigInteger modulus) {
+            int power = 1;  // expect the optimizer to catch
+            var result = polyNomial[0];
+            for (int i = 1; i < polyNomial.Length; i++) {
+                power *= x;
+                result = (modulus + result + polyNomial[i] * power) % modulus;
+                }
+
+            return result;
+            }
+
+        public static BigInteger CombineNK(KeyShare[] shares, 
+                    BigInteger modulus, 
+                    BigInteger threshold) {
+            BigInteger accum = 0;
+
+            for (var formula = 0; formula < threshold; formula++) {
+
+                var lagrange = Lagrange(shares, formula, modulus);
+                var value = shares[formula].Value;
+
+                accum = (accum + (value * lagrange)).Mod(modulus);
+                }
+            return accum;
+            }
+
+
+        public static BigInteger Lagrange(KeyShare[] shares,
+                    int index,
+                    BigInteger modulus) {
+
+            BigInteger numerator = 1, denominator = 1;
+
+            for (var count = 0; count < shares.Length; count++) {
+                if (index == count) {
+                    continue;  // If not the same value
+                    }
+
+                var start = shares[index].Index;
+                var next = shares[count].Index;
+
+                numerator = (numerator * -next) % modulus;
+                denominator = (denominator * (start - next)) % modulus;
+                }
+            var InvDenominator = ModInverse(denominator, modulus);
+            return numerator * InvDenominator;
+            }
+
+
+        // Not the fastest way to do modular inverse but the easiest with the
+        // available tools in .net
+        static BigInteger ModInverse(BigInteger k, BigInteger m) {
+            var m2 = m - 2;
+            if (k < 0) {
+                k += m;
+                }
+
+            return BigInteger.ModPow(k, m2, m);
+            }
+
+
+        }
     /// <summary>
     /// Represents a secret key that may be split into or reformed from 
     /// a collection of shares.
     /// </summary>
-    public class Secret {
+    public class SharedSecret : Shared {
 
         /// <summary>
         /// Size of key in bits.
@@ -61,36 +165,36 @@ namespace Goedel.Cryptography {
         /// Create a new random secret with the specified number of bits.
         /// </summary>
         /// <param name="bits">Nyumber of bits in the secret</param>
-        public Secret(int bits) => Key = CryptoCatalog.GetBits(bits);
+        public SharedSecret(int bits) => Key = CryptoCatalog.GetBits(bits);
 
         /// <summary>
         /// Create a secret from the specified key value.
         /// </summary>
         /// <param name="key">The key value.</param>
-        public Secret(byte[] key) => this.Key = key;
+        public SharedSecret(byte[] key) => this.Key = key;
 
 
         /// <summary>
         /// Create a secret from the specified key value.
         /// </summary>
         /// <param name="udf">The key value as a UDF.</param>
-        public Secret(string udf) => this.Key = UDF.SymmetricKey(udf);
+        public SharedSecret(string udf) => this.Key = UDF.SymmetricKey(udf);
 
         /// <summary>
         /// Recreate a secret from the specified shares.
         /// </summary>
         /// <param name="shares">The shares to be recombined.</param>
-        public Secret(KeyShare[] shares) => Key = Combine(shares);
+        public SharedSecret(KeyShareSymmetric[] shares) => Key = Combine(shares);
 
         /// <summary>
         /// Recreate a secret from shares specified as Base32 encoded strings.
         /// </summary>
         /// <param name="shares">The shares to be recombined.</param>
-        public Secret(IEnumerable<string> shares) {
-            var KeyShares = new KeyShare[shares.Count()];
+        public SharedSecret(IEnumerable<string> shares) {
+            var KeyShares = new KeyShareSymmetric[shares.Count()];
             int i = 0;
             foreach (var Share in shares) {
-                KeyShares[i++] = new KeyShare(Share);
+                KeyShares[i++] = new KeyShareSymmetric(Share);
                 }
 
             Key = Combine(KeyShares);
@@ -101,7 +205,7 @@ namespace Goedel.Cryptography {
         /// <summary>
         /// Constructor for use in inherited classes.
         /// </summary>
-        protected Secret() {
+        protected SharedSecret() {
             }
 
         // Override this because we override the Equals operator
@@ -119,7 +223,7 @@ namespace Goedel.Cryptography {
             if (obj == null) {
                 return false;
                 }
-            if (!(obj is Secret p)) {
+            if (!(obj is SharedSecret p)) {
                 return false;
                 }
             if (KeyBytes != p.KeyBytes) {
@@ -187,7 +291,7 @@ namespace Goedel.Cryptography {
         /// <param name="n">Number of key shares to create (max is 32).</param>
         /// <param name="k">Quorum of key shares required to reconstruct the secret.</param>
         /// <returns>The key shares created.</returns>
-        public KeyShare[] Split(int n, int k) => Split(n, k, out var _);
+        public KeyShareSymmetric[] Split(int n, int k) => Split(n, k, out var _);
 
         /// <summary>
         /// Create a set of N key shares with a quorum of K.
@@ -196,41 +300,21 @@ namespace Goedel.Cryptography {
         /// <param name="k">Quorum of key shares required to reconstruct the secret.</param>
         /// <param name="polynomial">The polynomial co-efficients generated.</param>
         /// <returns>The key shares created.</returns>
-        public KeyShare[] Split(int n, int k, out BigInteger[] polynomial) {
+        public KeyShareSymmetric[] Split(int n, int k, out BigInteger[] polynomial) {
             Assert.False(k > n, QuorumExceedsShares.Throw);
             Assert.False(k < 1, QuorumInsufficient.Throw);
             Assert.False(n < 1, SharesInsufficient.Throw);
             Assert.False(n > 15, QuorumExceeded.Throw);
             Assert.False(k > 15, QuorumDegreeExceeded.Throw);
 
-            polynomial = new BigInteger[k];
-            polynomial[0] = Key.BigIntegerBigEndian();
-            Console.WriteLine("Key = {0} ", polynomial[0]);
+            var keyShares = new KeyShareSymmetric[n];
+            Split(keyShares, k, out polynomial);
 
-            var modulus = GetPrime(KeyBits, out var secretMax, out var shareChunks);
-            var keyShares = new KeyShare[n];
-
-            for (int i = 2; i < k; i++) {
-                polynomial[i] = BigNumber.Random(KeyBits);
-                }
-
-            var search = true;
-            while (search) {
-                if (k > 1) {
-                    polynomial[1] = BigNumber.Random(KeyBits);
-                    }
+            // Check that all our share chunks will fit into a UDF
+            for (var search = true; search; Split(keyShares, k, out polynomial)) {               
                 search = false;
                 for (int i = 0; i < n; i++) {
-                    var d = PolyMod(i + 1, polynomial, modulus);
-                    if (d < secretMax) {
-                        keyShares[i] = new KeyShare((k * 16) + i, d, 4 * shareChunks);
-                        Console.WriteLine("Share {0} = {1}", i, d);
-                        }
-                    else {
-                        // Can't represent this, abort!
-                        search = true;
-                        i = n;
-                        }
+                    search = search ? keyShares[i].Value < Prime : false;
                     }
                 }
 
@@ -251,7 +335,7 @@ namespace Goedel.Cryptography {
             }
 
 
-        static byte[] Combine(KeyShare[] Shares) {
+        static byte[] Combine(KeyShareSymmetric[] Shares) {
 
             var threshold = Shares[0].Threshold;
             foreach (var Share in Shares) {
@@ -261,55 +345,17 @@ namespace Goedel.Cryptography {
             }
 
 
-        static byte[] CombineNK(KeyShare[] shares) {
+        static byte[] CombineNK(KeyShareSymmetric[] shares) {
             var threshold = shares[0].Threshold;
             Assert.False(shares.Length < threshold, InsufficientShares.Throw);
 
             var secretBits = shares[0].KeyBits - 8;
-
-            //Console.WriteLine($"Recovered Share {shares[0].Value}");
-
             var modulus = GetPrime(secretBits, out var secretMax, out var shareChunks);
-            BigInteger accum = 0;
 
-            for (var formula = 0; formula < threshold; formula++) {
-
-                var value = shares[formula].Value;
-                Console.WriteLine("Value = {0} ", value);
-
-                BigInteger numerator = 1, denominator = 1;
-                for (var count = 0; count < threshold; count++) {
-                    if (formula == count) {
-                        continue;  // If not the same value
-                        }
-
-                    var start = shares[formula].Index;
-                    var next = shares[count].Index;
-
-                    numerator = (numerator * -next) % modulus;
-                    denominator = (denominator * (start - next)) % modulus;
-                    }
-
-                var InvDenominator = ModInverse(denominator, modulus);
-
-                accum = (accum + (value * numerator * InvDenominator)).Mod(modulus);
-                }
+            var accum = CombineNK(shares, modulus, threshold);
 
             return accum.ToByteArrayBigEndian(shareChunks * 4);
             }
-
-
-        // Not the fastest way to do modular inverse but the easiest with the
-        // available tools in .net
-        static BigInteger ModInverse(BigInteger k, BigInteger m) {
-            var m2 = m - 2;
-            if (k < 0) {
-                k += m;
-                }
-
-            return BigInteger.ModPow(k, m2, m);
-            }
-
 
 
         private static byte[] GetBytes(BigInteger input) {
@@ -329,8 +375,22 @@ namespace Goedel.Cryptography {
     /// <summary>
     /// A member of a key share collection.
     /// </summary>
-    public class KeyShare : Secret {
+    public class KeyShare : SharedSecret {
 
+        public virtual BigInteger Index { get; set; }
+
+        //public virtual BigInteger Value { get; }
+
+
+        public BigInteger Lagrange(KeyShare[] shares, int i) => Lagrange(shares, i, Prime);
+
+
+        }
+
+    /// <summary>
+    /// A member of a key share collection.
+    /// </summary>
+    public class KeyShareSymmetric : KeyShare {
         /// <summary>
         /// The Key Value as a Base32 encoded string.
         /// </summary>
@@ -347,7 +407,7 @@ namespace Goedel.Cryptography {
         /// <summary>
         /// Index of this key share in the collection.
         /// </summary>
-        public int Index => (First & 0xf) + 1;
+        public override BigInteger Index => (First & 0xf) + 1;
 
         /// <summary>
         /// The key share data.
@@ -357,7 +417,7 @@ namespace Goedel.Cryptography {
         /// <summary>
         /// The key share data as a BigInteger.
         /// </summary>
-        public BigInteger Value => Data.BigIntegerBigEndian();
+        public override BigInteger Value => Data.BigIntegerBigEndian();
 
 
         void KeyValue(int index, byte[] data) {
@@ -380,7 +440,7 @@ namespace Goedel.Cryptography {
         /// Construct a key share with the specified secret value.
         /// </summary>
         /// <param name="text">The secret value in text form.</param>
-        public KeyShare(string text) {
+        public KeyShareSymmetric(string text) {
             var buffer = BaseConvert.FromBase32(text);
             Assert.True(buffer[0] == (byte)UDFTypeIdentifier.ShamirSecret);
             var result = new byte[buffer.Length - 2];
@@ -395,7 +455,7 @@ namespace Goedel.Cryptography {
         /// <param name="index">The key share index and threshold.</param>
         /// <param name="value">The key share value/</param>
         /// <param name="bytes">Number of bytes in the share to be constructed.</param>
-        public KeyShare(int index, BigInteger value, int bytes) =>
+        public KeyShareSymmetric(int index, BigInteger value, int bytes) =>
                 KeyValue(index, value.ToByteArrayBigEndian(bytes));
 
 
@@ -404,7 +464,7 @@ namespace Goedel.Cryptography {
         /// </summary>
         /// <param name="index">The key share index and threshold.</param>
         /// <param name="data">The key share value/</param>
-        public KeyShare(int index, byte[] data) => KeyValue(index, data);
+        public KeyShareSymmetric(int index, byte[] data) => KeyValue(index, data);
 
         }
     }
