@@ -19,11 +19,16 @@ namespace Scratchpad {
             _ = Goedel.Mesh.Server.CatalogItem.Initialize;
             _ = Goedel.XUnit.TestItem.Initialize;
 
-            TestGoedelCryptography.Test().X448SignedMultiplyFast(1000, 49);
+
+
+            ShellTests.Test().TestEscrow();
+
+
+            //TestGoedelCryptography.Test().X448SignedMultiplyFast(1000, 49);
 
             //TestGoedelCryptography.Test().X448SignedMultiply(1000, 500);
             //TestGoedelCryptography.Test().X448SignedMultiply(1000, 49);
-            
+
 
 
             // The tests we need to clear to get the group encryption stuff going:
