@@ -1,14 +1,7 @@
 ﻿using System;
-/* Unmerged change from project 'Goedel.Utilities'
-Before:
-using System.Text;
-using System.Threading.Tasks;
-using System.Numerics;
-After:
-using System.Numerics;
-using System.Text;
-using System.Threading.Tasks;
-*/
+using System.Globalization;
+using System.Collections.Generic;
+
 
 
 namespace Goedel.Utilities {
@@ -35,7 +28,7 @@ namespace Goedel.Utilities {
         /// </summary>		
         /// <param name="description">Description of the error</param>	
         /// <param name="inner">Inner Exception</param>	
-        public GoedelException(string description=null, Exception inner =null) :
+        public GoedelException(string description = null, Exception inner = null) :
                 base(description, inner) {
             }
 
@@ -59,22 +52,60 @@ namespace Goedel.Utilities {
         /// <returns>The formated exception description.</returns>
         public virtual string Format(params object[] reasons) => "Formatted reasons...";
 
+        ///<summary>Templates used to format the exception message.</summary>
+        public static System.Collections.Generic.List<string> Templates = null;
+
+        ///<summary>The exception formatting delegate</summary>
+        public static ExceptionFormatDelegate ExceptionFormatDelegate = FormatException;
+
+        ///<summary>Default error message return</summary>
+        public static string NoMessageSpecified { get; set; } = "Unspecified error";
+
+        /// <summary>
+        /// Default exception message format provider.
+        /// </summary>
+        /// <param name="description">Description of the exception (overrides templates and culture).</param>
+        /// <param name="templates">Exception message templates.</param>
+        /// <param name="culture">The culture in which the message is to be formatted.</param>
+        /// <param name="args">Arguments to be used to construct the message.</param>
+        /// <returns>The formatted message string</returns>
+        public static string FormatException(
+                string description,
+                List<string> templates,
+                CultureInfo culture,
+                params object[] args) {
+
+            culture.Future();
+
+
+            if (description != null) {
+                return description;
+                }
+
+            if (templates != null) {
+                foreach (var template in templates) {
+                    return string.Format(template, args);
+                    }
+                }
+
+            return NoMessageSpecified;
+            }
         }
 
 
     /// <summary>
     /// Delegate that will be thrown as an exception if a condition is met
     /// </summary>
-    /// <param name="Reason">The reason for raising the exception.</param>
+    /// <param name="reasons">The reason for raising the exception.</param>
     /// <returns>The exception to throw</returns>
-    public delegate System.Exception ThrowDelegate(object Reason = null);
+    public delegate System.Exception ThrowDelegate(object[] reasons = null);
 
     /// <summary>
     /// Delegate that will be thrown as an exception if a condition is met
     /// </summary>
-    /// <param name="Reasons">The reasons for raising the exception.</param>
+    /// <param name="reasons">The reasons for raising the exception.</param>
     /// <returns>The exception to throw</returns>
-    public delegate System.Exception ThrowNewDelegate(object[] Reasons = null);
+    public delegate System.Exception ThrowNewDelegate(object[] reasons = null);
 
 
     /// <summary>
@@ -101,6 +132,19 @@ namespace Goedel.Utilities {
             };
         }
 
+    /// <summary>
+    /// Delegate returning an exception message format provider.
+    /// </summary>
+    /// <param name="description">Description of the exception (overrides templates and culture).</param>
+    /// <param name="templates">Exception message templates.</param>
+    /// <param name="culture">The culture in which the message is to be formatted.</param>
+    /// <param name="args">Arguments to be used to construct the message.</param>
+    /// <returns>The formatted message string</returns>
+    public delegate string ExceptionFormatDelegate(
+                string description,
+                List<string> templates,
+                CultureInfo culture,
+                params object[] args);
 
 
     /// <summary>
@@ -151,38 +195,6 @@ namespace Goedel.Utilities {
             }
 
 
-        /// <summary>Throw an exception if the specified condition is true. 
-        ///Assert.False (test, NYIException.Throw, "test was true")
-        /// </summary>
-        /// <param name="Throw">Delegate that creates the exception to be thrown if
-        /// Condition is true</param>
-        /// <param name="Reason">Reason data for filling throw template</param>
-        /// <param name="Int">Integer default parameter</param>
-        /// <param name="String">String default parameter</param>
-        public static void Fail(ThrowDelegate Throw = null,
-                    object Reason = null, string String = null, int Int = -1) {
-
-            Reason ??= new ExceptionData() {
-                String = String,
-                Int = Int
-                };
-            Throw ??= Utilities.AssertionFail.Throw;
-            throw Throw(Reason);
-            }
-
-        /// <summary>Throw an exception if the specified condition is true. 
-        ///Assert.False (test, NYIException.Throw, "test was true")
-        /// </summary>
-        /// <param name="Throw">Delegate that creates the exception to be thrown if
-        /// Condition is true</param>
-        /// <param name="args">Reason arguments</param>
-
-        public static void Fail(ThrowNewDelegate Throw = null,
-                    params object[] args) {
-            throw Throw(args);
-            }
-
-
 
         /// <summary>Throw an exception if <paramref name="condition"/> is true. 
         /// (test, NYIException.Throw, "test was false").AssertTrue();
@@ -212,33 +224,6 @@ namespace Goedel.Utilities {
                 }
             }
 
-        ///// <summary>Throw an exception if the specified condition is true. 
-        /////(test, NYIException.Throw, "test was true").AssertFalse();
-        ///// </summary>
-        ///// <param name="condition">The condition</param>
-        ///// <param name="throwDelegate">Delegate that creates the exception to be thrown if
-        ///// Condition is true</param>
-        ///// <param name="Reason">Reason data for filling throw template</param>
-        ///// <param name="Int">Integer default parameter</param>
-        ///// <param name="String">String default parameter</param>
-        //public static void AssertFalse(this bool condition, ThrowDelegate throwDelegate = null,
-        //    object Reason = null, string String = null, int Int = -1) => False(
-        //        condition, throwDelegate, Reason, String, Int);
-
-        ///// <summary>Throw an exception if the specified condition is false. 
-        ///// (test, NYIException.Throw, "test was false").AssertTrue();
-        ///// </summary>
-        ///// <param name="condition">The condition</param>
-        ///// <param name="throwDelegate">Delegate that creates the exception to be thrown if
-        ///// Condition is true</param>
-        ///// <param name="Reason">Reason data for filling throw template</param>
-        ///// <param name="Int">Integer default parameter</param>
-        ///// <param name="String">String default parameter</param>
-        //public static void AssertTrue(this bool condition, ThrowDelegate throwDelegate = null,
-        //    object Reason = null, string String = null, int Int = -1) => True(
-        //        condition, throwDelegate, Reason, String, Int);
-
-
         /// <summary>Throw an exception if <paramref name="test"/> is not null. 
         /// </summary>
         /// <param name="test">The object to test to see if it is null</param>
@@ -264,6 +249,7 @@ namespace Goedel.Utilities {
                 throw throwDelegate(args);
                 }
             }
+
 
         /// <summary>Test to see if two arrays are equal.
         /// </summary>
@@ -301,6 +287,105 @@ namespace Goedel.Utilities {
 
         //** Deprecated tests
 
+
+
+        //*****************
+
+        /// <summary>Throw an exception if <paramref name="condition"/> is true. 
+        /// (test, NYIException.Throw, "test was false").AssertTrue();
+        /// </summary>
+        /// <param name="condition">The condition</param>
+        /// <param name="throwDelegate">Delegate that creates the exception to be thrown if
+        /// Condition is true</param>
+        /// <param name="args">Reason arguments to be passed to the throw delegate.</param>
+        public static void AssertFalse(this bool condition, ThrowDelegate throwDelegate,
+                    params object[] args) {
+            if (condition) {
+                throw throwDelegate(args);
+                }
+            }
+
+        /// <summary>Throw an exception if <paramref name="condition"/> is false. 
+        /// (test, NYIException.Throw, "test was false").AssertTrue();
+        /// </summary>
+        /// <param name="condition">The condition</param>
+        /// <param name="throwDelegate">Delegate that creates the exception to be thrown if
+        /// Condition is true</param>
+        /// <param name="args">Reason arguments to be passed to the throw delegate.</param>
+        public static void AssertTrue(this bool condition, ThrowDelegate throwDelegate,
+                    params object[] args) {
+            if (!condition) {
+                throw throwDelegate(args);
+                }
+            }
+
+        /// <summary>Throw an exception if <paramref name="test"/> is not null. 
+        /// </summary>
+        /// <param name="test">The object to test to see if it is null</param>
+        /// <param name="throwDelegate">Delegate that creates the exception to be thrown if
+        /// Condition is true</param>
+        /// <param name="args">Reason arguments to be passed to the throw delegate.</param>
+        public static void AssertNull(this object test, ThrowDelegate throwDelegate,
+                    params object[] args) {
+            if (test != null) {
+                throw throwDelegate(args);
+                }
+            }
+
+        /// <summary>Throw an exception if <paramref name="test"/> is null. 
+        /// </summary>
+        /// <param name="test">The object to test to see if it is null</param>
+        /// <param name="throwDelegate">Delegate that creates the exception to be thrown if
+        /// Condition is true</param>
+        /// <param name="args">Reason arguments to be passed to the throw delegate.</param>
+        public static void AssertNotNull(this object test, ThrowDelegate throwDelegate,
+                    params object[] args) {
+            if (test == null) {
+                throw throwDelegate(args);
+                }
+            }
+
+        /// <summary>Test to see if two arrays are equal.
+        /// </summary>
+        /// <param name="test1">First test value</param>
+        /// <param name="test2">Second test value</param>
+        /// <param name="throwDelegate">Delegate that creates the exception to be thrown if
+        /// Condition is true</param>
+        /// <param name="args">Reason arguments to be passed to the throw delegate.</param>
+
+        public static void AssertEqual(this byte[] test1, byte[] test2, ThrowDelegate throwDelegate,
+                    params object[] args) {
+            if (!ArrayUtilities.IsEqualTo(test1, test2)) {
+                throw throwDelegate(args);
+                }
+            }
+
+
+        /// <summary>Test to see if two values are equal.
+        /// </summary>
+        /// <param name="test1">First test value</param>
+        /// <param name="test2">Second test value</param>
+        /// <param name="throwDelegate">Delegate that creates the exception to be thrown if
+        /// Condition is true</param>
+        /// <param name="args">Reason arguments to be passed to the throw delegate.</param>
+
+        public static void AssertEqual<T>(this T test1, T test2, ThrowDelegate throwDelegate,
+                    params object[] args) {
+            if (!test1.Equals(test2)) {
+                throw throwDelegate(args);
+                }
+            }
+
+
+
+        //*****************
+
+
+
+
+
+
+
         /// <summary>Throw an exception if the specified condition is true. 
         ///Assert.False (test, NYIException.Throw, "test was true")
         /// </summary>
@@ -310,55 +395,61 @@ namespace Goedel.Utilities {
         /// <param name="Reason">Reason data for filling throw template</param>
         /// <param name="Int">Integer default parameter</param>
         /// <param name="String">String default parameter</param>
-        public static void False(bool condition, ThrowDelegate throwDelegate = null,
+        public static void False(bool condition, ThrowDelegate throwDelegate,
                     object Reason = null, string String = null, int Int = -1) {
             if (condition) {
-                Fail(throwDelegate, Reason, String, Int);
+                throw throwDelegate();
                 }
             }
+
+        ///// <summary>Throw an exception if the specified condition is false. 
+        /////Assert.True (test, NYIException.Throw, "test was false")
+        ///// </summary>
+        ///// <param name="condition">The condition</param>
+        ///// <param name="throwDelegate">Delegate that creates the exception to be thrown if
+        ///// Condition is true</param>
+        ///// <param name="Reason">Reason data for filling throw template</param>
+        ///// <param name="Int">Integer default parameter</param>
+        ///// <param name="String">String default parameter</param>
+        //public static void AssertTrue(bool condition, ThrowDelegate throwDelegate,
+        //            object Reason = null, string String = null, int Int = -1) {
+        //    if (!condition) {
+        //        throw throwDelegate();
+        //        }
+        //    }
+
+
+        ///// <summary>Throw an exception if the specified condition is false. 
+        /////Assert.True (test, NYIException.Throw, "test was false")
+        ///// </summary>
+        ///// <param name="condition">The condition</param>
+        ///// <param name="throwDelegate">Delegate that creates the exception to be thrown if
+        ///// Condition is true</param>
+        ///// <param name="Reason">Reason data for filling throw template</param>
+        ///// <param name="Int">Integer default parameter</param>
+        ///// <param name="String">String default parameter</param>
+        //public static void Null(object condition, ThrowDelegate throwDelegate = null,
+        //            object Reason = null, string String = null, int Int = -1) {
+        //    if (condition!=null) {
+        //        throw throwDelegate();
+        //        }
+        //    }
 
         /// <summary>Throw an exception if the specified condition is false. 
         ///Assert.True (test, NYIException.Throw, "test was false")
         /// </summary>
-        /// <param name="Condition">The condition</param>
+        /// <param name="condition">The condition</param>
         /// <param name="throwDelegate">Delegate that creates the exception to be thrown if
         /// Condition is true</param>
         /// <param name="Reason">Reason data for filling throw template</param>
         /// <param name="Int">Integer default parameter</param>
         /// <param name="String">String default parameter</param>
-        public static void True(bool Condition, ThrowDelegate throwDelegate = null,
+        public static void NotNull(object condition, ThrowDelegate throwDelegate = null,
                     object Reason = null, string String = null, int Int = -1) {
-            if (!Condition) {
-                Fail(throwDelegate, Reason, String, Int);
+            if (condition == null) {
+                throw throwDelegate();
                 }
             }
-
-        /// <summary>Throw an exception if the specified object is not null. 
-        /// </summary>
-        /// <param name="test">The condition</param>
-        /// <param name="throwDelegate">Delegate that creates the exception to be thrown if
-        /// Condition is true</param>
-        /// <param name="Reason">Reason data for filling throw template</param>
-        /// <param name="Int">Integer default parameter</param>
-        /// <param name="String">String default parameter</param>
-        public static void Null(object test, ThrowDelegate throwDelegate = null,
-                    object Reason = null, string String = null, int Int = -1) => True(test == null, throwDelegate, Reason, String, Int);
-
-
-        /// <summary>Throw an exception if the specified object is not null. 
-        /// </summary>
-        /// <param name="test">The condition</param>
-        /// <param name="throwDelegate">Delegate that creates the exception to be thrown if
-        /// Condition is true</param>
-        /// <param name="Reason">Reason data for filling throw template</param>
-        /// <param name="Int">Integer default parameter</param>
-        /// <param name="String">String default parameter</param>
-        public static void NotNull(this object test, ThrowDelegate throwDelegate = null,
-                    object Reason = null, string String = null, int Int = -1) => True(test != null, throwDelegate, Reason, String, Int);
-
-
-
-
         // ** Task declarations.
 
         /// <summary>
@@ -390,10 +481,10 @@ namespace Goedel.Utilities {
         /// <param name="description">Description of the missing functionality.</param>
         /// <param name="exception">If true, throw an exception.</param>
         public static void TaskFunctionality(this string description, bool exception = false) {
+            Console.WriteLine($"***Functionality missing***{description}");
             if (exception) {
                 throw new NYI();
                 }
-            Console.WriteLine($"***Functionality missing***{description}");
             }
 
         /// <summary>

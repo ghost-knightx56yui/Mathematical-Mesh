@@ -80,7 +80,7 @@ namespace Goedel.Command {
                         }
                     case CommandLex.Token.Flag: {
                         var Entry = Match(Describe.Entries, CommandLex.Flag) as DescribeEntryValue;
-                        Assert.NotNull(Entry, UnknownOption.Throw);
+                        Assert.AssertNotNull(Entry, UnknownOption.ThrowNew);
                         var Data = Options._Data[Entry.Index];
                         if ((i + 1 < Args.Length) && !IsFlagged(Args[i + 1])) {
                             i++;
@@ -98,7 +98,7 @@ namespace Goedel.Command {
                         }
                     case CommandLex.Token.FlagValue: {
                         var Entry = Match(Describe.Entries, CommandLex.Flag) as DescribeEntryValue; ;
-                        Assert.NotNull(Entry, UnknownOption.Throw);
+                        Assert.AssertNotNull(Entry, UnknownOption.ThrowNew);
 
                         SetValue(Options._Data[Entry.Index], CommandLex.Value);
 
@@ -179,15 +179,15 @@ namespace Goedel.Command {
             // as the input.
 
             if (Args.Length == 0) {
-                Assert.NotNull(DefaultCommand, UnknownCommand.Throw);
+                Assert.AssertNotNull(DefaultCommand, UnknownCommand.ThrowNew);
                 DefaultCommand.HandleDelegate(Dispatch, Args, Index);
                 return;
                 }
 
-            Assert.True(Index < Args.Length, UnknownCommand.Throw);
+            Assert.AssertTrue(Index < Args.Length, UnknownCommand.ThrowNew);
 
             var Arg = Args[Index];
-            Assert.True(Arg.Length > 0, UnknownCommand.Throw); // Should never happen.
+            Assert.AssertTrue(Arg.Length > 0, UnknownCommand.ThrowNew); // Should never happen.
             var Flagged = IsFlagged(Arg);
             var Command = Flagged ? Arg.Substring(1).ToLower() : Arg.ToLower();
 
@@ -197,7 +197,7 @@ namespace Goedel.Command {
                 }
 
             // NYI: no, it could be a default command and an option.
-            Assert.True(Entries.TryGetValue(Command, out var DescribeCommand), UnknownCommand.Throw);
+            Assert.AssertTrue(Entries.TryGetValue(Command, out var DescribeCommand), UnknownCommand.ThrowNew);
             if (DescribeCommand is DescribeCommandEntry) {
                 var DescribeCommandEntry = DescribeCommand as DescribeCommandEntry;
                 DescribeCommandEntry.HandleDelegate(Dispatch, Args, Index + 1);
