@@ -2,33 +2,22 @@
 
 using System.Runtime.CompilerServices;
 
-namespace Goedel.Cryptography {
+namespace Goedel.Cryptography.Core {
 
     ///<summary>Static class whose only function is to contain the initialization 
     ///routine.</summary>
-    public class Cryptography : Initialization {
+    public static class Initialization {
 
-        static bool Flag = false;
-
-        //[ModuleInitializer]
-        //internal static void _Initialize() => Initialize();
+        ///<summary>Initialization witness flag.</summary> 
+        public static bool Initialized { get; private set; }
 
         /// <summary>
-        /// Thread safe generic initialization, calls the initialization for the
-        /// cryptographic support libraries exactly once. 
+        /// Initialization routine for cryptographic functions on the dotNet Core platform.
         /// </summary>
-        /// <remarks>This method is defined in each of the platform specific packages, to
-        /// allow use of shared libraries for cross-platform support. If an implementation
-        /// is linked to multiple platform packages, the platform specific initialization must
-        /// be called for each.</remarks>
-        public static void Initialize(bool TestMode = false) =>
-            Initialize(ref Flag, InitializationCore, TestMode);
 
-        /// <summary>
-        /// Initialization routine for all cryptographic functions on the dotNet Core platform.
-        /// </summary>
-        public static void InitializationCore(bool TestMode = false) {
-            CryptographyCommon.Initialize();
+        [ModuleInitializer]
+        internal static void Initialize() {
+            Initialized = true;
             KeyCollection.Default = new Core.KeyCollectionCore();
             }
         }
