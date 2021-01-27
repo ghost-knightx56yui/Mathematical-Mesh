@@ -5,9 +5,13 @@ using System.Threading.Tasks;
 
 using Goedel.Protocol;
 using Goedel.Utilities;
+using Goedel.Protocol.Service;
+using Goedel.Mesh;
+using Goedel.Mesh.Server;
+using Goedel.Mesh.Management;
+using Goedel.Test.Core;
 
-
-namespace Goedel.Protocol.Service {
+namespace Goedel.Mesh.Test {
     public class TestService {
         static string Domain => "example.com";
 
@@ -26,14 +30,26 @@ namespace Goedel.Protocol.Service {
         // Dispatch delegate for the flogging
         delegate int FlogDelegate(TestClient client, int index);
 
-        public TestService() {
+        public TestService(TestEnvironmentCommon TestEnvironmentCommon) {
+
+            var MeshLocalPortal = TestEnvironmentCommon.MeshLocalPortal;
+            var meshProvider = MeshLocalPortal.MeshServiceHost;
+
+            var monitorProvider = new ServiceManagementServiceProvider();
+
+
 
             // Set up the service
             var httpEndpoint = new HttpEndpoint(Domain, Protocol, Instance);
             var udpEndpoint = new UdpEndpoint(Protocol, Instance);
             var endpoints = new List<Endpoint> { httpEndpoint, udpEndpoint };
 
-            using var provider = new Provider(endpoints);
+
+
+
+            using var provider = new Provider(endpoints, meshProvider);
+
+
             var providers = new List<Provider> { provider };
             using var service = new Service(providers);
 
@@ -119,7 +135,7 @@ namespace Goedel.Protocol.Service {
 
         static int WorkSuccess(TestClient client, int index) {
 
-            client.HTTPRequest();
+            client.NextAction();
 
 
             return 0;

@@ -5,34 +5,49 @@ using System.Threading;
 
 using Goedel.Protocol;
 using Goedel.Utilities;
+using Goedel.Protocol.Service;
+using Goedel.Mesh.Management;
 
-namespace Goedel.Protocol.Service {
+namespace Goedel.Mesh.Test {
     public class TestClient {
 
         HttpEndpoint HttpEndpoint;
+        bool Created { get; set; } = false;
+
 
         public TestClient(string accountAddress, List<Endpoint> endpoints) {
 
             HttpEndpoint = endpoints[0] as HttpEndpoint;
 
 
+            var session = new WebRemoteSession(null, null, accountAddress);
 
+            var webClient = session.GetWebClient<ServiceManagementServiceClient>();
 
 
             }
 
 
         public void NextAction() {
+            var requestData = "Hello World".ToUTF8();
+
+            if (!Created) {
+                HTTPRequest(requestData);
+                Created = true;
+                return;
+                }
 
 
+
+            HTTPRequest(requestData);
             }
 
 
-        public void HTTPRequest() {
+        public void HTTPRequest(byte[] requestData) {
             using var client = new WebClient();
             client.Headers.Add(HttpRequestHeader.UserAgent, "MeshTestClient");
             client.Headers.Add(HttpRequestHeader.CacheControl, "no-store,no-transform");
-            var requestData = "Hello World".ToUTF8();
+            
             var uri = HttpEndpoint.ServiceUri();
 
 
@@ -46,7 +61,7 @@ namespace Goedel.Protocol.Service {
 
                 }
             }
-
-
+        public void UDPRequest() {
+            }
         }
     }
