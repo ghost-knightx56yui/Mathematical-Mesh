@@ -25,7 +25,8 @@ LinkFiles = \
     Goedel.Cryptography.KeyFile.dll\
     Goedel.Cryptography.dll\
     Goedel.Test.Core.dll\
-    Goedel.Test.dll
+    Goedel.Test.dll\
+    Goedel.Mesh.Test.dll
 
 ToolTargets = 
 
