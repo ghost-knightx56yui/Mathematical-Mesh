@@ -29,10 +29,10 @@ using Goedel.Protocol.Presentation;
 using Goedel.Protocol.Service;
 
 namespace Goedel.Mesh.Session {
-    public class MeshService : Service {
+    public class MeshHost : Service {
 
 
-        public MeshService(Credential credential, List<Provider> providers, int maxCores = 0) : 
+        public MeshHost(Credential credential, List<Provider> providers, int maxCores = 0) : 
                     base (new MeshListener(credential), providers, maxCores) {
             }
 
