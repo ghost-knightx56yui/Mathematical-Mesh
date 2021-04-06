@@ -20,6 +20,7 @@ MSBuildThisFileDirectory =
 LinkFiles = \
     Goedel.IO.dll\
     Goedel.Utilities.dll\
+    Goedel.Protocol.Presentation.dll\
     Goedel.Protocol.dll
 
 ToolTargets = \
@@ -47,5 +48,5 @@ postbuild : postbuildRecurse
 
 
 postbuildwindows : 
-	powershell publishtarget Goedel.Protocol.Service.dll
+	powershell publishtarget Goedel.Protocol.Session.dll
 
