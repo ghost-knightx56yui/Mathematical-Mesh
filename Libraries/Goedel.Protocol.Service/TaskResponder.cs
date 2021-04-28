@@ -27,6 +27,10 @@ using System.Threading.Tasks;
 using Goedel.Protocol.Presentation;
 
 namespace Goedel.Protocol.Service {
+
+    /// <summary>
+    /// UDP Host type.
+    /// </summary>
     public class HostUDP {
 
         #region // Properties
@@ -45,7 +49,9 @@ namespace Goedel.Protocol.Service {
         #endregion
         }
 
-
+    /// <summary>
+    /// UDP Connection type (obsolete?)
+    /// </summary>
     public class ConnectionUDP {
 
         #region // Properties
@@ -68,7 +74,9 @@ namespace Goedel.Protocol.Service {
 
         #region // Constructors
 
-
+        /// <summary>
+        /// Constructor
+        /// </summary>
         public ConnectionUDP() {
             CompletionInbound = new();
 
