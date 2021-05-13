@@ -41,5 +41,9 @@ namespace Goedel.Protocol {
         /// <param name="request">The transaction request.</param>
         /// <returns>The transaction response</returns>
         JsonObject Post(string tag, JsonObject request);
+
+
+
+        IJpcSession Rebind(string accountAddress);
         }
     }
