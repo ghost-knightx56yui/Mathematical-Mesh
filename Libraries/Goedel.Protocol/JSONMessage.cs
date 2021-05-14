@@ -29,10 +29,6 @@ namespace Goedel.Protocol {
     /// </summary>
     public abstract partial class Request {
 
-        /// <summary>
-        /// The authentication context that is set by the authentication layer.
-        /// </summary>
-        public AuthenticationContext AuthenticationContext;
 
         }
 
@@ -59,34 +55,27 @@ namespace Goedel.Protocol {
 
         }
 
-    /// <summary>
-    /// Result of authenticating the request in the pre-dispatcher.
-    /// </summary>
-    public class AuthenticationContext {
-
-        /// <summary>
-        /// Callback to authenticate the account.
-        /// </summary>
-        /// <param name="accountAddress">The account name to be authenticated.</param>
-        /// <returns>True if the account name is verified, otherwise false.</returns>
-        public virtual VerifiedAccount VerifyAccount(string accountAddress) =>
-            new() { AccountAddress = accountAddress };
-
-        }
 
     /// <summary>
     /// 
     /// </summary>
-    public class VerifiedAccount {
-
+    public interface IVerifiedAccount {
+        #region // Properties
         /// <summary>
         /// The account identifier.
         /// </summary>
-        public string AccountAddress;
+        string AccountAddress { get; }
 
+        /// <summary>
+        /// The profile identifer.
+        /// </summary>
+        string AuthenticatedProfileUDF { get; }
 
-
-
+        /// <summary>
+        /// The authentication key identifier.
+        /// </summary>
+        string AuthenticationKeyIdentifier { get; }
+        #endregion
 
         }
 
