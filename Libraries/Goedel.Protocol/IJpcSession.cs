@@ -43,7 +43,12 @@ namespace Goedel.Protocol {
         JsonObject Post(string tag, JsonObject request);
 
 
-
-        IJpcSession Rebind(string accountAddress);
+        /// <summary>
+        ///Bind new credential to the session to create a new one.
+        /// </summary>
+        /// <param name="accountAddress">Account address to bind.</param>
+        /// <param name="credential">Credential to bind.</param>
+        /// <returns>The new session.</returns>
+        IJpcSession Rebind(string accountAddress, ICredential credential);
         }
     }
