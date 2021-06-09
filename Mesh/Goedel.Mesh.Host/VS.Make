@@ -30,15 +30,15 @@ LinkFiles = \
 ToolTargets = \
 	Exceptions.cs\
 	meshhost.cs\
-	Results.cs
+	HostConfig.cs
 Exceptions.cs : Exceptions.exceptional 
 	exceptional Exceptions.exceptional  /cs  Exceptions.cs
 
 meshhost.cs : meshhost.command 
 	commandparse meshhost.command  /cs  meshhost.cs
 
-Results.cs : Results.protogen 
-	protogen Results.protogen  /cs  Results.cs
+HostConfig.cs : HostConfig.gdl 
+	goedel3 HostConfig.gdl  /cs  HostConfig.cs
 
 
 
