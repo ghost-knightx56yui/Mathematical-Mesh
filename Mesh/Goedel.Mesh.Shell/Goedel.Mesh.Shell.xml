@@ -41,6 +41,9 @@
             <param name="args">The set of arguments.</param>
             <param name="index">The first unparsed argument.</param>
         </member>
+        <member name="P:Goedel.Mesh.Shell.Host.CommandLineInterpreter.ServiceDescriptionDictionary">
+            <summary>Dictionary of service descriptions.</summary> 
+        </member>
         <member name="M:Goedel.Mesh.Shell.Host.CommandLineInterpreter.AddService(Goedel.Mesh.ServiceAdmin.ServiceDescription)">
             <summary>
             Add a service provider to the hosting options.
@@ -207,7 +210,7 @@
             <summary>The exception formatting delegate. May be overriden 
             locally or globally to implement different exception formatting.</summary>
         </member>
-        <member name="F:Goedel.Mesh.Shell.MeshShellException.Templates">
+        <member name="P:Goedel.Mesh.Shell.MeshShellException.Templates">
             <summary>Templates for formatting response messages.</summary>
         </member>
         <member name="M:Goedel.Mesh.Shell.MeshShellException.#ctor(System.String,System.Exception,System.Object[])">
@@ -225,7 +228,7 @@
             </summary>
             public static global::Goedel.Utilities.ThrowNewDelegate ThrowNew = _Throw;
         </member>
-        <member name="F:Goedel.Mesh.Shell.MeshShellException.Throw">
+        <member name="P:Goedel.Mesh.Shell.MeshShellException.Throw">
             <summary>
             The public fatory delegate
             </summary>
@@ -239,7 +242,7 @@
             <summary>The exception formatting delegate. May be overriden 
             locally or globally to implement different exception formatting.</summary>
         </member>
-        <member name="F:Goedel.Mesh.Shell.DidNotMatchExpectedValue.Templates">
+        <member name="P:Goedel.Mesh.Shell.DidNotMatchExpectedValue.Templates">
             <summary>Templates for formatting response messages.</summary>
         </member>
         <member name="M:Goedel.Mesh.Shell.DidNotMatchExpectedValue.#ctor(System.String,System.Exception,System.Object[])">
@@ -257,7 +260,7 @@
             </summary>
             public static new global::Goedel.Utilities.ThrowNewDelegate ThrowNew = _Throw;
         </member>
-        <member name="F:Goedel.Mesh.Shell.DidNotMatchExpectedValue.Throw">
+        <member name="P:Goedel.Mesh.Shell.DidNotMatchExpectedValue.Throw">
             <summary>
             The public fatory delegate
             </summary>
@@ -270,7 +273,7 @@
             <summary>The exception formatting delegate. May be overriden 
             locally or globally to implement different exception formatting.</summary>
         </member>
-        <member name="F:Goedel.Mesh.Shell.ProfileFingerprintInvalid.Templates">
+        <member name="P:Goedel.Mesh.Shell.ProfileFingerprintInvalid.Templates">
             <summary>Templates for formatting response messages.</summary>
         </member>
         <member name="M:Goedel.Mesh.Shell.ProfileFingerprintInvalid.#ctor(System.String,System.Exception,System.Object[])">
@@ -288,7 +291,7 @@
             </summary>
             public static new global::Goedel.Utilities.ThrowNewDelegate ThrowNew = _Throw;
         </member>
-        <member name="F:Goedel.Mesh.Shell.ProfileFingerprintInvalid.Throw">
+        <member name="P:Goedel.Mesh.Shell.ProfileFingerprintInvalid.Throw">
             <summary>
             The public fatory delegate
             </summary>
@@ -302,7 +305,7 @@
             <summary>The exception formatting delegate. May be overriden 
             locally or globally to implement different exception formatting.</summary>
         </member>
-        <member name="F:Goedel.Mesh.Shell.AccountNotFound.Templates">
+        <member name="P:Goedel.Mesh.Shell.AccountNotFound.Templates">
             <summary>Templates for formatting response messages.</summary>
         </member>
         <member name="M:Goedel.Mesh.Shell.AccountNotFound.#ctor(System.String,System.Exception,System.Object[])">
@@ -320,7 +323,7 @@
             </summary>
             public static new global::Goedel.Utilities.ThrowNewDelegate ThrowNew = _Throw;
         </member>
-        <member name="F:Goedel.Mesh.Shell.AccountNotFound.Throw">
+        <member name="P:Goedel.Mesh.Shell.AccountNotFound.Throw">
             <summary>
             The public fatory delegate
             </summary>
@@ -334,7 +337,7 @@
             <summary>The exception formatting delegate. May be overriden 
             locally or globally to implement different exception formatting.</summary>
         </member>
-        <member name="F:Goedel.Mesh.Shell.ProfileNotFound.Templates">
+        <member name="P:Goedel.Mesh.Shell.ProfileNotFound.Templates">
             <summary>Templates for formatting response messages.</summary>
         </member>
         <member name="M:Goedel.Mesh.Shell.ProfileNotFound.#ctor(System.String,System.Exception,System.Object[])">
@@ -352,7 +355,7 @@
             </summary>
             public static new global::Goedel.Utilities.ThrowNewDelegate ThrowNew = _Throw;
         </member>
-        <member name="F:Goedel.Mesh.Shell.ProfileNotFound.Throw">
+        <member name="P:Goedel.Mesh.Shell.ProfileNotFound.Throw">
             <summary>
             The public fatory delegate
             </summary>
@@ -366,7 +369,7 @@
             <summary>The exception formatting delegate. May be overriden 
             locally or globally to implement different exception formatting.</summary>
         </member>
-        <member name="F:Goedel.Mesh.Shell.DirectoryNotFound.Templates">
+        <member name="P:Goedel.Mesh.Shell.DirectoryNotFound.Templates">
             <summary>Templates for formatting response messages.</summary>
         </member>
         <member name="M:Goedel.Mesh.Shell.DirectoryNotFound.#ctor(System.String,System.Exception,System.Object[])">
@@ -384,7 +387,7 @@
             </summary>
             public static new global::Goedel.Utilities.ThrowNewDelegate ThrowNew = _Throw;
         </member>
-        <member name="F:Goedel.Mesh.Shell.DirectoryNotFound.Throw">
+        <member name="P:Goedel.Mesh.Shell.DirectoryNotFound.Throw">
             <summary>
             The public fatory delegate
             </summary>
@@ -398,7 +401,7 @@
             <summary>The exception formatting delegate. May be overriden 
             locally or globally to implement different exception formatting.</summary>
         </member>
-        <member name="F:Goedel.Mesh.Shell.FileNotFound.Templates">
+        <member name="P:Goedel.Mesh.Shell.FileNotFound.Templates">
             <summary>Templates for formatting response messages.</summary>
         </member>
         <member name="M:Goedel.Mesh.Shell.FileNotFound.#ctor(System.String,System.Exception,System.Object[])">
@@ -416,7 +419,7 @@
             </summary>
             public static new global::Goedel.Utilities.ThrowNewDelegate ThrowNew = _Throw;
         </member>
-        <member name="F:Goedel.Mesh.Shell.FileNotFound.Throw">
+        <member name="P:Goedel.Mesh.Shell.FileNotFound.Throw">
             <summary>
             The public fatory delegate
             </summary>
@@ -429,7 +432,7 @@
             <summary>The exception formatting delegate. May be overriden 
             locally or globally to implement different exception formatting.</summary>
         </member>
-        <member name="F:Goedel.Mesh.Shell.CommandNotImplemented.Templates">
+        <member name="P:Goedel.Mesh.Shell.CommandNotImplemented.Templates">
             <summary>Templates for formatting response messages.</summary>
         </member>
         <member name="M:Goedel.Mesh.Shell.CommandNotImplemented.#ctor(System.String,System.Exception,System.Object[])">
@@ -447,7 +450,7 @@
             </summary>
             public static new global::Goedel.Utilities.ThrowNewDelegate ThrowNew = _Throw;
         </member>
-        <member name="F:Goedel.Mesh.Shell.CommandNotImplemented.Throw">
+        <member name="P:Goedel.Mesh.Shell.CommandNotImplemented.Throw">
             <summary>
             The public fatory delegate
             </summary>
@@ -460,7 +463,7 @@
             <summary>The exception formatting delegate. May be overriden 
             locally or globally to implement different exception formatting.</summary>
         </member>
-        <member name="F:Goedel.Mesh.Shell.OptionNotImplemented.Templates">
+        <member name="P:Goedel.Mesh.Shell.OptionNotImplemented.Templates">
             <summary>Templates for formatting response messages.</summary>
         </member>
         <member name="M:Goedel.Mesh.Shell.OptionNotImplemented.#ctor(System.String,System.Exception,System.Object[])">
@@ -478,7 +481,7 @@
             </summary>
             public static new global::Goedel.Utilities.ThrowNewDelegate ThrowNew = _Throw;
         </member>
-        <member name="F:Goedel.Mesh.Shell.OptionNotImplemented.Throw">
+        <member name="P:Goedel.Mesh.Shell.OptionNotImplemented.Throw">
             <summary>
             The public fatory delegate
             </summary>
