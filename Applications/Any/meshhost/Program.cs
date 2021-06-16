@@ -38,7 +38,7 @@ namespace meshhost {
 
             Shell shell = new Shell(
                         PublicMeshService.ServiceDescription,
-                        ServiceManagementProvider.ServiceDescription);
+                        ServiceManagementProvider.ServiceDescriptionHost);
             shell.Dispatch(args, Console.Out);
 
 
