@@ -29,27 +29,10 @@ using Goedel.Protocol.Presentation;
 
 namespace Goedel.Test.Core {
 
-///// <summary>
-///// Test credential used to create a test session.
-///// </summary>
-//public class JpcCredentialTest : JpcCredential {
-//    public JpcInterface Host;
-
-//    public List<Trace> MeshProtocolMessages { get; }
-
-//    public JpcCredentialTest(JpcInterface host, string accountAddress, List<Trace> meshProtocolMessages) :
-//        base(accountAddress) {
-//        MeshProtocolMessages = meshProtocolMessages;
-//        }
-
-
-//    }
-
-
-/// <summary>
-/// Test session, a specialization of the serialized class in which the
-/// request and response messages are captured.
-/// </summary>
+    /// <summary>
+    /// Test session, a specialization of the serialized class in which the
+    /// request and response messages are captured.
+    /// </summary>
     public partial class TestSession : JpcSessionSerialized {
 
         //public static JpcSession JpcSessionFactory(JpcCredential jpcCredential) =>
@@ -90,12 +73,6 @@ namespace Goedel.Test.Core {
             MeshProtocolMessages = meshProtocolMessages;
             }
 
-        //public TestSession(JpcCredentialTest jpcCredentialTest) : this(
-        //                jpcCredentialTest.Host, 
-        //                jpcCredentialTest.AccountAddress, 
-        //                jpcCredentialTest.MeshProtocolMessages) {
-        //    }
-
 
         /// <summary>
         /// Post a request and retrieve the response.
@@ -109,7 +86,7 @@ namespace Goedel.Test.Core {
             var result = Host.Dispatch(this, JSONReader);
             var responseBytes = result.GetBytes();
 
-            var trace = new Trace(requestBytes, responseBytes, Request);
+            var trace = new Trace(requestBytes, responseBytes, Host);
 
             MeshProtocolMessages.Add(trace);
             return new MemoryStream(responseBytes);
