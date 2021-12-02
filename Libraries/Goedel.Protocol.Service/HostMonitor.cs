@@ -19,8 +19,6 @@
 //  OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 //  THE SOFTWARE.
 #endregion
-using System;
-using System.Threading;
 
 namespace Goedel.Protocol.Service;
 
@@ -31,7 +29,7 @@ namespace Goedel.Protocol.Service;
 public interface IMonitorProvider {
     #region // Properties
     ///<summary>The monitor class to be exposed.</summary> 
-    public Monitor Monitor { get; set; }
+    public HostMonitor Monitor { get; set; }
     #endregion
     }
 
@@ -40,7 +38,7 @@ public interface IMonitorProvider {
 /// <summary>
 /// Service monitoring class.
 /// </summary>
-public class Monitor {
+public class HostMonitor {
     #region // Properties
     ///<summary>Total result since the Monitor was last restarted.</summary> 
     public MonitorResult Total { get; private set; }
@@ -62,7 +60,7 @@ public class Monitor {
     /// </summary>
     /// <param name="listeners">The number of listener threads.</param>
     /// <param name="dispatchers">The number of dispatcher threads.</param>
-    public Monitor(int listeners, int dispatchers) {
+    public HostMonitor(int listeners, int dispatchers) {
 
         // initialize the result buffers to null:
         current = new MonitorResult(listeners, dispatchers);
