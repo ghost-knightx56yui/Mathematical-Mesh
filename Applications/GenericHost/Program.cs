@@ -47,7 +47,7 @@ internal sealed class Program {
             })
             .AddConsoleHosted()
             .AddMeshService()
-            .ConfigureLogging(logging => logging.AddConsoleLogger())
+            //.ConfigureLogging(logging => logging.AddConsoleLogger())
             .RunConsoleAsync();
         }
     }
