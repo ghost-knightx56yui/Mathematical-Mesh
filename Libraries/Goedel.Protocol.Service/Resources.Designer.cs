@@ -61,6 +61,15 @@ namespace Goedel.Protocol.Service {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Command not supported.
+        /// </summary>
+        internal static string CommandNotSupported {
+            get {
+                return ResourceManager.GetString("CommandNotSupported", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Device Profile.
         /// </summary>
         internal static string DeviceProfile {
@@ -102,6 +111,15 @@ namespace Goedel.Protocol.Service {
         internal static string Error {
             get {
                 return ResourceManager.GetString("Error", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Transaction failed.
+        /// </summary>
+        internal static string FailTransaction {
+            get {
+                return ResourceManager.GetString("FailTransaction", resourceCulture);
             }
         }
         
@@ -223,7 +241,7 @@ namespace Goedel.Protocol.Service {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Unknown-Command.
+        ///   Looks up a localized string similar to Unknown Command.
         /// </summary>
         internal static string UnknownCommand {
             get {

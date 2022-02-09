@@ -154,7 +154,7 @@
     <value>Success</value>
   </data>
   <data name="UnknownCommand" xml:space="preserve">
-    <value>Unknown-Command</value>
+    <value>Unknown Command</value>
   </data>
   <data name="EndListener" xml:space="preserve">
     <value>Listener Stopped</value>
@@ -173,5 +173,11 @@
   </data>
   <data name="UnhandledException" xml:space="preserve">
     <value>Unhandled Exception</value>
+  </data>
+  <data name="CommandNotSupported" xml:space="preserve">
+    <value>Command not supported</value>
+  </data>
+  <data name="FailTransaction" xml:space="preserve">
+    <value>Transaction failed</value>
   </data>
 </root>
