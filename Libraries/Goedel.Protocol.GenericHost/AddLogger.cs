@@ -10,31 +10,14 @@ namespace Goedel.Protocol.GenericHost;
 /// <summary>
 /// Extensions class.
 /// </summary>
-public static class ConsoleLoggerExtensions {
+public static partial class ConsoleLoggerExtensions {
 
     /// <summary>
     /// Add a hosted console logger.
     /// </summary>
     /// <param name="builder">The host builder</param>
     /// <returns>The value of <paramref name="builder"/> for chaining.</returns>
-    public static IHostBuilder AddConsoleHosted(this IHostBuilder builder) {
-
-        //host.ConfigureAppConfiguration((hostingContext, configuration) => {
-        //    //configuration.Sources.Clear();
-
-        //    //IHostEnvironment env = hostingContext.HostingEnvironment;
-
-        //    //configuration
-        //    //    .AddJsonFile("appsettings.json", optional: true, reloadOnChange: true)
-        //    //    .AddJsonFile($"appsettings.{env.EnvironmentName}.json", true, true);
-
-        //    //IConfigurationRoot configurationRoot = configuration.Build();
-
-        //    //GenericServiceConfiguration options = new();
-        //    //configurationRoot.GetSection("Host")
-        //    //                 .Bind(options);
-        //});
-
+    public static IHostBuilder AddListenerHosted(this IHostBuilder builder) {
 
         builder.ConfigureServices((hostContext, services) => {
             services.AddSingleton<IHostedService, ManagedListener>();
@@ -71,6 +54,7 @@ public static class ConsoleLoggerExtensions {
     public static ILoggingBuilder AddConsoleLogger(
         this ILoggingBuilder builder,
         Action<ConsoleLoggerConfiguration> configure) {
+
         builder.AddConsoleLogger();
         builder.Services.Configure(configure);
 
