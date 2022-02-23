@@ -22,62 +22,40 @@
 
 
 
-using Goedel.Protocol.Service;
-
-namespace Goedel.Mesh.ServiceAdmin;
-
-//public partial class Configuration {
-
-
-
-//    }
-
-
-///// <summary>
-///// Service administration request
-///// </summary>
-//public partial class ServiceConfiguration : IServiceConfiguration {
-
-//    #region // Properties
+#if NET6_0_WINDOWS_OR_GREATER
+using Goedel.Cryptography.Windows;
+#elif NET6_0_MACOS_OR_GREATER
+using Goedel.Cryptography.Core;
+#else
+#endif
 
 
 
 
+namespace meshhost;
+
+///<summary>Main calling program.</summary> 
+public class Program {
+
+    //static Program() => Goedel.Cryptography.Windows.Initialization.Initialized.AssertTrue(
+    //    Goedel.Mesh.Internal.Throw);
+
+    static void Main(string[] args) {
 
 
-//    #endregion
-//    #region // Destructor
-//    #endregion
-//    #region // Constructors
-//    #endregion
-
-//    #region // Implement Interface: Ixxx
-//    #endregion
-
-//    #region // Methods 
-//    #endregion
-//    }
-
-//public partial class HostConfiguration : IHostConfiguration {
+        //Shell shell = new(
+        //            PublicMeshService.ServiceDescription,
+        //            ServiceManagementProvider.ServiceDescriptionHost
+        //            ) {
+        //    NoCatch = true,
+        //    MeshMachine = new MeshMachineCore()
+        //    };
+        //shell.Dispatch(args, Console.Out);
 
 
-
-//    public void LogInitialize() {
-//        throw new NotImplementedException();
-//        }
-
-
-//    public void Fail(LogTransaction logTransaction) {
-//        throw new NotImplementedException();
-//        }
+        }
 
 
 
-//    public void Start(LogTransaction logTransaction) {
-//        throw new NotImplementedException();
-//        }
 
-//    public void Success(LogTransaction logTransaction) {
-//        throw new NotImplementedException();
-//        }
-//    }
+    }
