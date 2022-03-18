@@ -10,10 +10,13 @@ namespace Goedel.Utilities;
 /// <summary>
 /// Caching logger class. C
 /// </summary>
-public class Logger : ILogger {
+public class AssemblyLogger : ILogger {
     
     ///<summary>Category name used for filtering logs</summary> 
     string CategoryName { get; }
+    
+    ///<summary>The default log level</summary> 
+    public LogLevel LogLevel { get; set; }
 
     ///<summary>Get or set the cached logger delegate.</summary> 
     public ILogger CachedLogger {
@@ -27,15 +30,12 @@ public class Logger : ILogger {
     /// itself is not created unless needed.
     /// </summary>
     /// <param name="categoryName">Category name used for filtering logs</param>
-    public Logger(string? categoryName=null) {
+    public AssemblyLogger(string? categoryName=null) {
         CategoryName = categoryName ?? Assembly.GetCallingAssembly().FullName;
         }
 
     ILogger GetLogger() {
-        return ConsoleLogger.Factory(CategoryName);
-        //return provider.CreateLogger(CategoryName);
-        //var loggerFactory = new LoggerFactory();
-        //return loggerFactory.CreateLogger(CategoryName);
+        return ConsoleLogger.Factory(CategoryName, logLevel: LogLevel);
         }
 
     #region // Implement ILogger interface
@@ -44,7 +44,7 @@ public class Logger : ILogger {
     public IDisposable BeginScope<TState>(TState state) => cachedLogger.BeginScope(state);
 
     ///<inheritdoc/>
-    public bool IsEnabled(LogLevel logLevel) => cachedLogger.IsEnabled(logLevel);
+    public bool IsEnabled(LogLevel logLevel) => CachedLogger.IsEnabled(logLevel);
 
     ///<inheritdoc/>
     public void Log<TState>(
